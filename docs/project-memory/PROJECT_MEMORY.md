@@ -16,9 +16,9 @@
 ## Phase Progress Tracker
 - **P0 — Discovery & Audit:** `COMPLETED` (67da0b5)
 - **P1 — Foundation:** `COMPLETED` (FastAPI + SQLAlchemy 2.0 + reversible Alembic migration `82acbd73b0b9` + bcrypt/JWT/refresh-rotation auth + password reset + account deletion + workspace-scoped projects + HMAC signed private storage with HTTP Range + pytest suite 5/5 passed)
-- **P2 — Design System & Core UI:** `IN PROGRESS`
-- **P3 — Media Ingestion:** `PENDING`
-- **P4 — AI Analysis & Clip Candidates:** `PENDING`
+- **P2 — Design System & Core UI:** `COMPLETED` (Next.js App Router + Tailwind + Three.js/R3F 3D Studio Stage with 2D fallback & reduced-motion toggle, Landing, Login, Register, Reset Password, Dashboard, Settings; tsc/eslint/next build passed)
+- **P3 — Media Ingestion:** `IN PROGRESS`
+- **P4 — AI Analysis & Clip Candidates:** `IN PROGRESS`
 - **P5 — Editing & Rendering:** `PENDING`
 - **P6 — Social Integrations:** `PENDING`
 - **P7 — Publishing & Scheduling:** `PENDING`
