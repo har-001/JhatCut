@@ -14,9 +14,9 @@
 6. Regular verified commits and pushes to GitHub after each meaningful milestone.
 
 ## Phase Progress Tracker
-- **P0 — Discovery & Audit:** `IN PROGRESS` (audit, gitignore, git auth verification, reference metadata log complete; committing P0 baseline before P1).
-- **P1 — Foundation:** `PENDING`
-- **P2 — Design System & Core UI:** `PENDING`
+- **P0 — Discovery & Audit:** `COMPLETED` (67da0b5)
+- **P1 — Foundation:** `COMPLETED` (FastAPI + SQLAlchemy 2.0 + reversible Alembic migration `82acbd73b0b9` + bcrypt/JWT/refresh-rotation auth + password reset + account deletion + workspace-scoped projects + HMAC signed private storage with HTTP Range + pytest suite 5/5 passed)
+- **P2 — Design System & Core UI:** `IN PROGRESS`
 - **P3 — Media Ingestion:** `PENDING`
 - **P4 — AI Analysis & Clip Candidates:** `PENDING`
 - **P5 — Editing & Rendering:** `PENDING`
