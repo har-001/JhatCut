@@ -2,10 +2,13 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import auth, health, projects, storage
+from app.api.v1 import auth, health, jobs, media, projects, storage, studio
 
 api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(projects.router)
+api_router.include_router(media.router)
+api_router.include_router(studio.router)
+api_router.include_router(jobs.router)
 api_router.include_router(storage.router)

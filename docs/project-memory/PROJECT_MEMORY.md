@@ -17,8 +17,9 @@
 - **P0 — Discovery & Audit:** `COMPLETED` (67da0b5)
 - **P1 — Foundation:** `COMPLETED` (FastAPI + SQLAlchemy 2.0 + reversible Alembic migration `82acbd73b0b9` + bcrypt/JWT/refresh-rotation auth + password reset + account deletion + workspace-scoped projects + HMAC signed private storage with HTTP Range + pytest suite 5/5 passed)
 - **P2 — Design System & Core UI:** `COMPLETED` (Next.js App Router + Tailwind + Three.js/R3F 3D Studio Stage with 2D fallback & reduced-motion toggle, Landing, Login, Register, Reset Password, Dashboard, Settings; tsc/eslint/next build passed)
-- **P3 — Media Ingestion:** `IN PROGRESS`
-- **P4 — AI Analysis & Clip Candidates:** `IN PROGRESS`
+- **P3 — Media Ingestion:** `COMPLETED` (Resumable chunked + multipart local upload, FFprobe container/stream verification, thumbnails & proxy generation, SSRF-hardened YouTube/direct-media URL adapters, signed private streaming; pytest verified)
+- **P4 — AI Analysis & Clip Candidates:** `COMPLETED` (FFmpeg audio extraction & RMS energy, Whisper/Gemini/VAD transcription for EN/HI/Hinglish with transcript correction API, OpenCV scene & speaker subject tracking, highlight discovery, AI Studio UI; 8/8 pytest + next build passed)
+- **P5 — Editing & Rendering:** `IN PROGRESS`
 - **P5 — Editing & Rendering:** `PENDING`
 - **P6 — Social Integrations:** `PENDING`
 - **P7 — Publishing & Scheduling:** `PENDING`
