@@ -24,6 +24,7 @@ from app.models.entities import (
 )
 from app.services.ai_engine.audio import compute_rms_timeline, extract_mono_wav
 from app.services.ai_engine.highlight_ranker import generate_highlight_candidates
+from app.services.ai_engine.renderer import render_clip_with_ffmpeg
 from app.services.ai_engine.scene_detector import detect_scenes_and_subjects
 from app.services.ai_engine.transcriber import transcribe_audio_file
 from app.services.media_probe import (
@@ -395,9 +396,156 @@ def _run_ai_analysis_job(job_id: str) -> None:
     )
 
 
+def _run_render_clip_job(job_id: str) -> None:
+    storage = get_storage_service()
+    with session_scope() as db:
+        job = db.query(Job).filter(Job.id == job_id).first()
+        if not job:
+            return
+        rjob = db.query(RenderJob).filter(RenderJob.id == job.resource_id).first()
+        if not rjob:
+            raise ValueError("RenderJob not found")
+        clip = db.query(Clip).filter(Clip.id == rjob.clip_id).first()
+        if not clip:
+            raise ValueError("Clip not found")
+        media = db.query(MediaAsset).filter(MediaAsset.id == clip.media_asset_id).first()
+        probe = db.query(MediaProbe).filter(MediaProbe.media_asset_id == clip.media_asset_id).first()
+        if not media or not probe:
+            raise ValueError("Source media or probe missing")
+
+        rjob.status = "processing"
+        rjob.stage_message = "Preparing FFmpeg pipeline"
+        rjob.progress = 5
+        clip.status = "rendering"
+
+        render_job_id = rjob.id
+        clip_id = clip.id
+        project_id = clip.project_id
+        workspace_id = rjob.workspace_id
+        user_id = rjob.owner_id
+        preset_name = rjob.preset_name
+        source_path = storage.resolve_path(media.storage_key)
+        clip_start_ms = clip.start_ms
+        clip_end_ms = clip.end_ms
+        aspect_ratio = clip.aspect_ratio
+        crop_config = dict(clip.crop_config or {})
+        captions = list(clip.captions_json or [])
+        caption_style = dict(clip.caption_style_json or {})
+        overlays = list(clip.overlays_json or [])
+        audio_config = dict(clip.audio_config_json or {})
+        source_probe_obj = probe_media_file(source_path)
+
+    _update_job(job_id, status="processing", stage="rendering_ffmpeg", progress=10)
+
+    out_key = storage.build_key(workspace_id, "renders", f"clip_{clip_id}.mp4")
+    thumb_key = storage.build_key(workspace_id, "render_thumbs", f"clip_{clip_id}.jpg")
+    out_path = storage.resolve_path(out_key)
+    thumb_path = storage.resolve_path(thumb_key)
+
+    def _on_progress(pct: int) -> None:
+        with session_scope() as db_p:
+            rj = db_p.query(RenderJob).filter(RenderJob.id == render_job_id).first()
+            jb = db_p.query(Job).filter(Job.id == job_id).first()
+            if rj:
+                rj.progress = pct
+                rj.stage_message = f"Rendering frames ({pct}%)"
+            if jb:
+                jb.progress = pct
+                jb.stage = "rendering_ffmpeg"
+
+    def _is_cancelled() -> bool:
+        with session_scope() as db_c:
+            jb = db_c.query(Job).filter(Job.id == job_id).first()
+            return bool(jb and jb.cancel_requested)
+
+    try:
+        rendered = render_clip_with_ffmpeg(
+            source_path=source_path,
+            source_probe=source_probe_obj,
+            output_path=out_path,
+            thumbnail_path=thumb_path,
+            start_ms=clip_start_ms,
+            end_ms=clip_end_ms,
+            aspect_ratio=aspect_ratio,
+            crop_config=crop_config,
+            captions=captions,
+            caption_style=caption_style,
+            overlays=overlays,
+            audio_config=audio_config,
+            preset_name=preset_name,
+            progress_callback=_on_progress,
+            cancel_check=_is_cancelled,
+        )
+    except Exception as exc:
+        with session_scope() as db_err:
+            rj = db_err.query(RenderJob).filter(RenderJob.id == render_job_id).first()
+            cl = db_err.query(Clip).filter(Clip.id == clip_id).first()
+            if rj:
+                rj.status = "failed"
+                rj.stage_message = "Render failed"
+                rj.error_message = str(exc)[:600]
+            if cl:
+                cl.status = "failed"
+        raise
+
+    checksum = storage.sha256_file(out_key)
+    size_bytes = out_path.stat().st_size
+
+    with session_scope() as db:
+        asset = RenderAsset(
+            clip_id=clip_id,
+            project_id=project_id,
+            workspace_id=workspace_id,
+            storage_key=out_key,
+            thumbnail_storage_key=thumb_key if rendered.thumbnail_path else None,
+            format="mp4",
+            width=rendered.width,
+            height=rendered.height,
+            duration_ms=rendered.probe.duration_ms,
+            size_bytes=size_bytes,
+            checksum_sha256=checksum,
+            probe_verified=True,
+        )
+        db.add(asset)
+        db.flush()
+
+        rj = db.query(RenderJob).filter(RenderJob.id == render_job_id).first()
+        cl = db.query(Clip).filter(Clip.id == clip_id).first()
+        if rj:
+            rj.status = "succeeded"
+            rj.progress = 100
+            rj.stage_message = "Validated MP4 output ready"
+            rj.resolution = f"{rendered.width}x{rendered.height}"
+            rj.output_asset_id = asset.id
+        if cl:
+            cl.status = "rendered"
+
+        record_usage_entry(
+            db,
+            workspace_id=workspace_id,
+            user_id=user_id,
+            event_type="render_completed",
+            resource_id=asset.id,
+            quantity=1.0,
+            unit="renders",
+            estimated_cost_usd=0.01,
+            metadata={"resolution": f"{rendered.width}x{rendered.height}", "duration_ms": rendered.probe.duration_ms},
+        )
+        asset_id = asset.id
+
+    _update_job(
+        job_id,
+        status="succeeded",
+        stage="completed",
+        progress=100,
+        result_json={"render_asset_id": asset_id, "checksum": checksum},
+    )
+
+
 _JOB_HANDLERS: Dict[str, Callable[[str], None]] = {
     "media_probe": _run_media_probe_job,
     "analyze_clips": _run_ai_analysis_job,
+    "render_clip": _run_render_clip_job,
 }
 
 
