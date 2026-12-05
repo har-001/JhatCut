@@ -1,0 +1,60 @@
+# Build Kit (local reference only - MUST NEVER be pushed to GitHub)
+ClipForge_AI_Complete_Build_Kit/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+next-env.d.ts
+
+# Private media, local databases, renders, and temp files
+storage/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+tmp/
+temp/
+
+# Logs & test artifacts
+*.log
+npm-debug.log*
+playwright-report/
+test-results/
+coverage/
+.coverage
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
