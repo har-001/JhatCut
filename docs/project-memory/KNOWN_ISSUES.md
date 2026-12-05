@@ -1,11 +1,8 @@
-# Known Issues and Open Owner Decisions
+# Known Issues, Limitations & Owner Action Items
 
-## Technical / Environment Observations
-1. **Docker Desktop Service Stopped:** `com.docker.service` is stopped on the host machine. Local development and automated testing therefore default to SQLite WAL + persistent background worker process + local private disk vault (`storage/`), with full PostgreSQL/Redis/MinIO support wired via `docker-compose.yml` and environment config.
-2. **Instagram Reference Reels Video Playback Unverified:** Chrome remote debugging (`DevToolsActivePort`) was unavailable and Instagram's login gate (`accounts/login`) restricts full video playback for automated requests. Public `og:title`/`og:description` metadata was logged honestly in `REFERENCE_REVIEW_LOG.md`; reels #2 and #3 exposed no public metadata. Owner screen captures/recordings are needed to inspect visual motion inside those reels.
-3. **External API & OAuth Credentials Not Yet Provided:** No `GEMINI_API_KEY`, `OPENAI_API_KEY`, `YOUTUBE_CLIENT_ID`, `META_APP_ID`, `TIKTOK_CLIENT_KEY`, `LINKEDIN_CLIENT_ID`, `X_CLIENT_ID`, or Stripe keys are configured in host environment variables. Hosted AI and social publishing adapters will validate configuration cleanly and explain exactly what environment keys/app review approvals are required to activate live external calls.
-
-## Pending Owner Decisions
-- Final product branding (`ClipForge AI` vs `JhatCut`) and domain name.
-- Priority social platform for live OAuth app creation & app review (YouTube Data API / Meta Instagram Reels / TikTok Content Posting).
-- Production hosting targets (Vercel/Cloud Run/Railway/S3/R2) and live payment provider (Stripe / Razorpay).
+## External Credentials / Approvals Needed for Live Third-Party Calls
+1. **Hosted LLM / Cloud ASR Keys (Optional):** Currently `GEMINI_API_KEY` and `OPENAI_API_KEY` are unset in host environment. Local Faster-Whisper / OpenCV / acoustic VAD / deterministic NL & highlight engines run out-of-the-box; configuring `GEMINI_API_KEY` upgrades transcription and semantic copy refinement automatically.
+2. **Official Social OAuth App Registration:** `YOUTUBE_CLIENT_ID`/`SECRET`, `META_APP_ID`/`SECRET`, `TIKTOK_CLIENT_KEY`/`SECRET`, `LINKEDIN_CLIENT_ID`/`SECRET`, and `X_CLIENT_ID`/`SECRET` are not yet populated in `.env`. Social Hub displays `"Config Required"` honestly until owner app credentials and platform review approvals are configured.
+3. **Instagram Reels Reference Playback:** Chrome remote debugging (`DevToolsActivePort`) was unavailable and Instagram's login gate blocked full video playback for automated HTTP checks. Observed public caption metadata was logged honestly in `REFERENCE_REVIEW_LOG.md`; reels #2 and #3 had no public metadata. Owner screenshots/screen recordings can be added anytime if specific animations from those reels are desired.
+4. **Docker Desktop Daemon:** `com.docker.service` was stopped on the Windows host during verification, so `docker-compose.yml` and Dockerfiles were authored and validated syntactically while runtime testing ran natively against SQLite WAL + FastAPI + Next.js + FFmpeg.
+5. **Product Name Confirmation (`D-006`):** Confirm final public branding (`ClipForge AI` vs `JhatCut`) and payment gateway preference (Stripe / Razorpay) prior to commercial launch.

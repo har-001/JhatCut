@@ -26,6 +26,7 @@ dist/
 build/
 .turbo/
 next-env.d.ts
+tsconfig.tsbuildinfo
 
 # Private media, local databases, renders, and temp files
 storage/

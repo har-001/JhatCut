@@ -11,3 +11,4 @@
 | D-007 | Private local object vault with HMAC-SHA256 signed URLs + S3 adapter | Active | Prevents unauthenticated file exposure and matches private-bucket security model. |
 | D-008 | Pluggable AI providers (Local Whisper/OpenCV/NLP + optional Gemini/OpenAI) | Active | Guarantees real transcription, scene cuts, reframing, and clip discovery even without paid API keys; upgrades seamlessly when keys are configured. |
 | D-009 | Official Social API adapters with Fernet-encrypted OAuth tokens | Active | Real OAuth2 + API flows for YouTube, Instagram, Facebook, TikTok, LinkedIn, X; blocks/labels unconfigured client IDs instead of faking connections. |
+| D-010 | Dynamic Next.js runtime API proxy (`/api/v1/[...path]/route.ts`) | Active | Replaces build-time `next.config.mjs` rewrites so `BACKEND_INTERNAL_URL` resolves dynamically at runtime in Docker, staging, and local E2E ports. |

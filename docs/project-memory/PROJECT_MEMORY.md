@@ -14,14 +14,13 @@
 6. Regular verified commits and pushes to GitHub after each meaningful milestone.
 
 ## Phase Progress Tracker
-- **P0 — Discovery & Audit:** `COMPLETED` (67da0b5)
-- **P1 — Foundation:** `COMPLETED` (FastAPI + SQLAlchemy 2.0 + reversible Alembic migration `82acbd73b0b9` + bcrypt/JWT/refresh-rotation auth + password reset + account deletion + workspace-scoped projects + HMAC signed private storage with HTTP Range + pytest suite 5/5 passed)
-- **P2 — Design System & Core UI:** `COMPLETED` (Next.js App Router + Tailwind + Three.js/R3F 3D Studio Stage with 2D fallback & reduced-motion toggle, Landing, Login, Register, Reset Password, Dashboard, Settings; tsc/eslint/next build passed)
-- **P3 — Media Ingestion:** `COMPLETED` (Resumable chunked + multipart local upload, FFprobe container/stream verification, thumbnails & proxy generation, SSRF-hardened YouTube/direct-media URL adapters, signed private streaming; pytest verified)
-- **P4 — AI Analysis & Clip Candidates:** `COMPLETED` (FFmpeg audio extraction & RMS energy, Whisper/Gemini/VAD transcription for EN/HI/Hinglish with transcript correction API, OpenCV scene & speaker subject tracking, highlight discovery, AI Studio UI; 8/8 pytest + next build passed)
-- **P5 — Editing & Rendering:** `IN PROGRESS`
-- **P5 — Editing & Rendering:** `PENDING`
-- **P6 — Social Integrations:** `PENDING`
-- **P7 — Publishing & Scheduling:** `PENDING`
-- **P8 — Analytics, Usage & Billing Foundation:** `PENDING`
-- **P9 — Hardening & Launch:** `PENDING`
+- **P0 — Discovery & Audit:** `COMPLETED` (`67da0b5`)
+- **P1 — Foundation:** `COMPLETED` (`22245a0`) — FastAPI, SQLAlchemy 2.0, reversible Alembic migration `82acbd73b0b9`, bcrypt/JWT/refresh-rotation auth, password reset, account deletion, workspace-scoped projects, HMAC signed storage with HTTP Range.
+- **P2 — Design System & Core UI:** `COMPLETED` (`fef8b74`) — Next.js 15 App Router, Tailwind CSS, Three.js / React Three Fiber `StudioCinemaStage` with 2D fallback & `prefers-reduced-motion`, Landing, Auth pages, Dashboard, Settings.
+- **P3 — Media Ingestion:** `COMPLETED` (`bfc35ad`) — Resumable chunked + multipart uploads, FFprobe stream validation, thumbnails & proxies, SSRF-hardened YouTube/direct-media URL adapters.
+- **P4 — AI Analysis & Clip Candidates:** `COMPLETED` (`bfc35ad`) — FFmpeg audio extraction & RMS energy, Whisper/Gemini/acoustic-VAD transcription for EN/HI/Hinglish with transcript editor, OpenCV scene & subject tracking, highlight candidate ranker, AI Studio UI.
+- **P5 — Editing & Rendering:** `COMPLETED` (`3b60bc5`) — Non-destructive EDL versioning & undo, natural-language EDL edit engine, ASS UTF-8 captions, aspect-ratio subject crop + watermark FFmpeg renderer with real `-progress` & post-render FFprobe validation, Brand Kits, Video Editor UI.
+- **P6 — Social Integrations:** `COMPLETED` — Official OAuth2 adapters (YouTube, Instagram, Facebook, TikTok, LinkedIn, X) with PKCE, CSRF state validation, Fernet token encryption at rest, token refresh, disconnect/revoke, honest unconfigured state.
+- **P7 — Publishing & Scheduling:** `COMPLETED` — Platform metadata suggestions, idempotent publish queue, scheduling, retry reconciliation, publish history, Social Hub UI.
+- **P8 — Analytics, Usage & Billing Foundation:** `COMPLETED` — Server-enforced storage & monthly processing minute quotas, itemized usage ledger + CSV export, verified-only platform metrics sync, Admin ops endpoint, Analytics UI.
+- **P9 — Hardening & Launch:** `COMPLETED` — Runtime Next.js API proxy route (`/api/v1/[...path]`), Docker Compose stack (Postgres, Redis, Backend, Worker, Frontend), Windows/Linux dev scripts, deployment/API documentation, full pytest + live Next.js/FastAPI/FFmpeg E2E smoke test.
