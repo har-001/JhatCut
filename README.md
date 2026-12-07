@@ -107,4 +107,4 @@ Configure strong secrets (`SECRET_KEY`, `ENCRYPTION_KEY`, `POSTGRES_PASSWORD`) i
 docker compose up -d --build
 ```
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) for deployment checklists, rollback commands, and social OAuth activation steps.
+See [docs/CLOUD_DEPLOYMENT_GUIDE.md](docs/CLOUD_DEPLOYMENT_GUIDE.md) for the complete step-by-step Cloud Deployment Plan & copy-paste guide (Neon/Render Postgres, Cloudflare R2, Upstash Redis, Render Worker, and Vercel), plus [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md).

@@ -14,14 +14,18 @@ interface HealthDiagnostics {
   version: string;
   environment: string;
   database: string;
+  database_backend?: string;
   capabilities: {
     ffmpeg: boolean;
     ffprobe: boolean;
     yt_dlp: boolean;
     storage_backend: string;
+    s3_configured?: boolean;
+    worker_inline_fallback?: boolean;
     gemini_configured: boolean;
     openai_configured: boolean;
     redis_configured: boolean;
+    redis_connected?: boolean;
   };
 }
 
@@ -95,12 +99,20 @@ function SettingsContent() {
           {diag ? (
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
               {[
-                { label: "Database", ok: diag.database === "connected", val: diag.database },
+                { label: "Database", ok: diag.database === "connected", val: `${diag.database} (${diag.database_backend || "sql"})` },
                 { label: "FFmpeg Renderer", ok: diag.capabilities.ffmpeg, val: diag.capabilities.ffmpeg ? "Available" : "Missing" },
                 { label: "FFprobe Validator", ok: diag.capabilities.ffprobe, val: diag.capabilities.ffprobe ? "Available" : "Missing" },
                 { label: "yt-dlp Adapter", ok: diag.capabilities.yt_dlp, val: diag.capabilities.yt_dlp ? "Available" : "Missing" },
-                { label: "Gemini LLM Key", ok: diag.capabilities.gemini_configured, val: diag.capabilities.gemini_configured ? "Configured" : "Local Fallback" },
-                { label: "Storage Backend", ok: true, val: diag.capabilities.storage_backend },
+                {
+                  label: "Object Storage",
+                  ok: diag.capabilities.storage_backend === "local" || Boolean(diag.capabilities.s3_configured),
+                  val: diag.capabilities.storage_backend === "s3" ? (diag.capabilities.s3_configured ? "S3/R2 Ready" : "S3 Misconfigured") : "local vault",
+                },
+                {
+                  label: "Queue / Worker",
+                  ok: diag.capabilities.redis_connected || Boolean(diag.capabilities.worker_inline_fallback),
+                  val: diag.capabilities.redis_connected ? "Redis Connected" : (diag.capabilities.worker_inline_fallback ? "Inline Async" : "DB Polling"),
+                },
               ].map((item) => (
                 <div key={item.label} className="studio-inset rounded-lg p-3">
                   <p className="text-slate-400">{item.label}</p>

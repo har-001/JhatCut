@@ -296,13 +296,14 @@ def complete_upload_session(
     verify_workspace_access(session_row.workspace_id, user, db)
 
     storage = get_storage_service()
-    actual_size = storage.size_bytes(session_row.storage_key)
+    actual_size = storage.staging_size_bytes(session_row.storage_key)
     if actual_size <= 0 or actual_size != session_row.total_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Incomplete upload: received {actual_size} of {session_row.total_bytes} bytes.",
         )
 
+    actual_size = storage.finalize_chunked_upload(session_row.storage_key)
     session_row.status = "completed"
     asset = MediaAsset(
         project_id=session_row.project_id,

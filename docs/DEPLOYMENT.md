@@ -1,5 +1,8 @@
 # Deployment, Operations & Release Runbook
 
+> **Full Step-by-Step Cloud Guide (Neon/Render Postgres + Cloudflare R2 + Upstash Redis + Render/Railway + Vercel):**  
+> See [docs/CLOUD_DEPLOYMENT_GUIDE.md](CLOUD_DEPLOYMENT_GUIDE.md) for copy-paste environment variables, CORS JSON, and dashboard steps.
+
 ## 1. Production Environment Secrets
 Generate dedicated secrets (never reuse dev defaults):
 ```bash

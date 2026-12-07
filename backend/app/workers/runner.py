@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import logging
 from pathlib import Path
+import tempfile
 import time
 from typing import Callable, Dict, Optional
 
@@ -113,73 +114,74 @@ def _run_media_probe_job(job_id: str) -> None:
     _update_job(job_id, status="processing", stage="validating_source", progress=10)
     _check_cancelled(job_id)
 
-    dest_path = storage.resolve_path(storage_key)
-
-    if source_type == "url_import" and source_url and not dest_path.is_file():
+    if source_type == "url_import" and source_url and not storage.exists(storage_key):
         _update_job(job_id, stage="downloading_permitted_source", progress=22)
         plan = resolve_url_adapter(source_url)
-        if plan.adapter == "direct_media":
-            content_type, size_bytes = download_direct_media_with_redirect_checks(
-                plan.normalized_url,
-                dest_path,
-                max_bytes=settings.url_import_max_bytes,
-            )
-            with session_scope() as db:
-                m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
-                if m:
-                    m.mime_type = content_type
-                    m.size_bytes = size_bytes
-        elif plan.adapter == "youtube":
-            temp_dir = dest_path.parent / f"yt_{media_id}"
-            downloaded = download_youtube_permitted(
-                plan.normalized_url,
-                temp_dir,
-                max_bytes=settings.url_import_max_bytes,
-            )
-            downloaded.replace(dest_path)
-            if temp_dir.exists():
-                for left in temp_dir.iterdir():
-                    left.unlink(missing_ok=True)
-                temp_dir.rmdir()
-            with session_scope() as db:
-                m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
-                if m:
-                    m.size_bytes = dest_path.stat().st_size
-                    m.mime_type = "video/mp4"
+        with storage.stage_output_path(storage_key) as dest_path:
+            if plan.adapter == "direct_media":
+                content_type, size_bytes = download_direct_media_with_redirect_checks(
+                    plan.normalized_url,
+                    dest_path,
+                    max_bytes=settings.url_import_max_bytes,
+                )
+                with session_scope() as db:
+                    m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
+                    if m:
+                        m.mime_type = content_type
+                        m.size_bytes = size_bytes
+            elif plan.adapter == "youtube":
+                with tempfile.TemporaryDirectory(prefix=f"yt_{media_id}_") as yt_tmp:
+                    downloaded = download_youtube_permitted(
+                        plan.normalized_url,
+                        Path(yt_tmp),
+                        max_bytes=settings.url_import_max_bytes,
+                    )
+                    downloaded.replace(dest_path)
+                with session_scope() as db:
+                    m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
+                    if m:
+                        m.size_bytes = dest_path.stat().st_size
+                        m.mime_type = "video/mp4"
 
     _check_cancelled(job_id)
     _update_job(job_id, stage="probing_streams", progress=45)
-    try:
-        probe = probe_media_file(dest_path)
-    except MediaValidationError as exc:
-        with session_scope() as db:
-            m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
-            if m:
-                m.status = "failed"
-                m.error_message = str(exc)
-        raise
-
-    _check_cancelled(job_id)
-    _update_job(job_id, stage="generating_thumbnail", progress=70)
     thumb_key = storage.build_key(workspace_id, "thumbnails", f"{media_id}.jpg")
-    thumb_path = storage.resolve_path(thumb_key)
-    seek_sec = min(2.0, max(0.0, (probe.duration_ms / 1000.0) * 0.2))
-    thumb_ok = generate_thumbnail(dest_path, thumb_path, seek_seconds=seek_sec)
-
     proxy_key: Optional[str] = None
-    needs_proxy = (probe.video_codec not in ("h264", "vp9", "vp8")) or probe.width > 1920
-    if needs_proxy:
-        _update_job(job_id, stage="generating_preview_proxy", progress=85)
-        candidate_proxy_key = storage.build_key(workspace_id, "proxies", f"{media_id}_proxy.mp4")
-        if generate_preview_proxy(dest_path, storage.resolve_path(candidate_proxy_key)):
-            proxy_key = candidate_proxy_key
+    thumb_ok = False
+
+    with storage.open_local_copy(storage_key) as local_src:
+        try:
+            probe = probe_media_file(local_src)
+        except MediaValidationError as exc:
+            with session_scope() as db:
+                m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
+                if m:
+                    m.status = "failed"
+                    m.error_message = str(exc)
+            raise
+
+        _check_cancelled(job_id)
+        _update_job(job_id, stage="generating_thumbnail", progress=70)
+        seek_sec = min(2.0, max(0.0, (probe.duration_ms / 1000.0) * 0.2))
+        with storage.stage_output_path(thumb_key) as thumb_path:
+            thumb_ok = generate_thumbnail(local_src, thumb_path, seek_seconds=seek_sec)
+
+        needs_proxy = (probe.video_codec not in ("h264", "vp9", "vp8")) or probe.width > 1920
+        if needs_proxy:
+            _update_job(job_id, stage="generating_preview_proxy", progress=85)
+            candidate_proxy_key = storage.build_key(workspace_id, "proxies", f"{media_id}_proxy.mp4")
+            with storage.stage_output_path(candidate_proxy_key) as proxy_path:
+                if generate_preview_proxy(local_src, proxy_path):
+                    proxy_key = candidate_proxy_key
+
+        actual_size = local_src.stat().st_size
 
     with session_scope() as db:
         m = db.query(MediaAsset).filter(MediaAsset.id == media_id).first()
         if m:
             m.status = "ready"
             m.error_message = None
-            m.size_bytes = dest_path.stat().st_size
+            m.size_bytes = actual_size
             if thumb_ok:
                 m.thumbnail_storage_key = thumb_key
             if proxy_key:
@@ -245,7 +247,7 @@ def _run_ai_analysis_job(job_id: str) -> None:
         project_id = media.project_id
         workspace_id = media.workspace_id
         user_id = job.user_id
-        source_path = storage.resolve_path(media.storage_key)
+        storage_key = media.storage_key
         duration_ms = probe.duration_ms
         has_audio = probe.has_audio
 
@@ -258,28 +260,27 @@ def _run_ai_analysis_job(job_id: str) -> None:
     _update_job(job_id, status="processing", stage="extracting_audio", progress=15)
     _check_cancelled(job_id)
 
-    wav_key = storage.build_key(workspace_id, "audio", f"{media_id}.wav")
-    wav_path = storage.resolve_path(wav_key)
-    audio_extracted = False
-    rms_timeline = []
-    if has_audio:
-        audio_extracted = extract_mono_wav(source_path, wav_path)
-        if audio_extracted:
-            rms_timeline = compute_rms_timeline(wav_path)
+    with storage.open_local_copy(storage_key) as source_path:
+        with tempfile.TemporaryDirectory(prefix="cf_wav_") as wav_tmp:
+            wav_path = Path(wav_tmp) / f"{media_id}.wav"
+            audio_extracted = False
+            rms_timeline = []
+            if has_audio:
+                audio_extracted = extract_mono_wav(source_path, wav_path)
+                if audio_extracted:
+                    rms_timeline = compute_rms_timeline(wav_path)
 
-    _check_cancelled(job_id)
-    _update_job(job_id, stage="transcribing_speech", progress=40)
-    transcript_res = transcribe_audio_file(
-        wav_path if audio_extracted else None,
-        has_audio=audio_extracted,
-        language_hint=language,
-    )
-    if wav_path.exists():
-        wav_path.unlink(missing_ok=True)
+            _check_cancelled(job_id)
+            _update_job(job_id, stage="transcribing_speech", progress=40)
+            transcript_res = transcribe_audio_file(
+                wav_path if audio_extracted else None,
+                has_audio=audio_extracted,
+                language_hint=language,
+            )
 
-    _check_cancelled(job_id)
-    _update_job(job_id, stage="detecting_scenes_and_subjects", progress=68)
-    detected_scenes = detect_scenes_and_subjects(source_path, duration_ms=duration_ms)
+        _check_cancelled(job_id)
+        _update_job(job_id, stage="detecting_scenes_and_subjects", progress=68)
+        detected_scenes = detect_scenes_and_subjects(source_path, duration_ms=duration_ms)
 
     _check_cancelled(job_id)
     _update_job(job_id, stage="discovering_highlights", progress=84)
@@ -424,7 +425,7 @@ def _run_render_clip_job(job_id: str) -> None:
         workspace_id = rjob.workspace_id
         user_id = rjob.owner_id
         preset_name = rjob.preset_name
-        source_path = storage.resolve_path(media.storage_key)
+        media_storage_key = media.storage_key
         clip_start_ms = clip.start_ms
         clip_end_ms = clip.end_ms
         aspect_ratio = clip.aspect_ratio
@@ -433,14 +434,11 @@ def _run_render_clip_job(job_id: str) -> None:
         caption_style = dict(clip.caption_style_json or {})
         overlays = list(clip.overlays_json or [])
         audio_config = dict(clip.audio_config_json or {})
-        source_probe_obj = probe_media_file(source_path)
 
     _update_job(job_id, status="processing", stage="rendering_ffmpeg", progress=10)
 
     out_key = storage.build_key(workspace_id, "renders", f"clip_{clip_id}.mp4")
     thumb_key = storage.build_key(workspace_id, "render_thumbs", f"clip_{clip_id}.jpg")
-    out_path = storage.resolve_path(out_key)
-    thumb_path = storage.resolve_path(thumb_key)
 
     def _on_progress(pct: int) -> None:
         with session_scope() as db_p:
@@ -459,23 +457,32 @@ def _run_render_clip_job(job_id: str) -> None:
             return bool(jb and jb.cancel_requested)
 
     try:
-        rendered = render_clip_with_ffmpeg(
-            source_path=source_path,
-            source_probe=source_probe_obj,
-            output_path=out_path,
-            thumbnail_path=thumb_path,
-            start_ms=clip_start_ms,
-            end_ms=clip_end_ms,
-            aspect_ratio=aspect_ratio,
-            crop_config=crop_config,
-            captions=captions,
-            caption_style=caption_style,
-            overlays=overlays,
-            audio_config=audio_config,
-            preset_name=preset_name,
-            progress_callback=_on_progress,
-            cancel_check=_is_cancelled,
-        )
+        with (
+            storage.open_local_copy(media_storage_key) as source_path,
+            storage.stage_output_path(out_key) as out_path,
+            storage.stage_output_path(thumb_key) as thumb_path,
+        ):
+            source_probe_obj = probe_media_file(source_path)
+            rendered = render_clip_with_ffmpeg(
+                source_path=source_path,
+                source_probe=source_probe_obj,
+                output_path=out_path,
+                thumbnail_path=thumb_path,
+                start_ms=clip_start_ms,
+                end_ms=clip_end_ms,
+                aspect_ratio=aspect_ratio,
+                crop_config=crop_config,
+                captions=captions,
+                caption_style=caption_style,
+                overlays=overlays,
+                audio_config=audio_config,
+                preset_name=preset_name,
+                progress_callback=_on_progress,
+                cancel_check=_is_cancelled,
+            )
+            checksum = storage.sha256_path(out_path)
+            size_bytes = out_path.stat().st_size
+            has_thumb = rendered.thumbnail_path is not None and thumb_path.is_file()
     except Exception as exc:
         with session_scope() as db_err:
             rj = db_err.query(RenderJob).filter(RenderJob.id == render_job_id).first()
@@ -488,16 +495,13 @@ def _run_render_clip_job(job_id: str) -> None:
                 cl.status = "failed"
         raise
 
-    checksum = storage.sha256_file(out_key)
-    size_bytes = out_path.stat().st_size
-
     with session_scope() as db:
         asset = RenderAsset(
             clip_id=clip_id,
             project_id=project_id,
             workspace_id=workspace_id,
             storage_key=out_key,
-            thumbnail_storage_key=thumb_key if rendered.thumbnail_path else None,
+            thumbnail_storage_key=thumb_key if has_thumb else None,
             format="mp4",
             width=rendered.width,
             height=rendered.height,
@@ -589,19 +593,94 @@ def execute_job_sync(job_id: str) -> None:
 
 
 def enqueue_job(job_id: str) -> None:
-    """Queue a job for async background execution (or inline in deterministic tests)."""
+    """Queue a job via Redis/Cloud DB worker, or inline ThreadPool in single-node mode."""
     settings = get_settings()
     _update_job(job_id, status="queued", stage="queued", progress=2)
     if settings.ENVIRONMENT == "test":
         execute_job_sync(job_id)
-    else:
+        return
+    if settings.REDIS_URL and not settings.WORKER_INLINE_FALLBACK:
+        try:
+            import redis
+
+            r = redis.from_url(settings.REDIS_URL)
+            r.rpush("clipforge:jobs", job_id)
+            return
+        except Exception as exc:
+            logger.warning("Redis enqueue failed (%s); falling back to DB poll queue.", exc)
+    if settings.WORKER_INLINE_FALLBACK:
         _executor.submit(execute_job_sync, job_id)
 
 
+def _enqueue_due_scheduled_posts() -> None:
+    """Promote scheduled social posts whose scheduled_for timestamp has arrived."""
+    from app.models.entities import PublishJob
+
+    now = utcnow()
+    with session_scope() as db:
+        due = (
+            db.query(PublishJob)
+            .filter(
+                PublishJob.status == "queued",
+                PublishJob.scheduled_for.isnot(None),
+                PublishJob.scheduled_for <= now,
+            )
+            .limit(10)
+            .all()
+        )
+        for pjob in due:
+            existing = db.query(Job).filter(
+                Job.job_type == "publish_post",
+                Job.resource_id == pjob.id,
+            ).first()
+            if not existing:
+                db.add(
+                    Job(
+                        workspace_id=pjob.workspace_id,
+                        user_id=pjob.owner_id,
+                        job_type="publish_post",
+                        resource_id=pjob.id,
+                        idempotency_key=f"sched_{pjob.id}",
+                        status="queued",
+                        stage="scheduled_due",
+                        progress=2,
+                    )
+                )
+
+
 def run_worker_loop(poll_interval: float = 1.5) -> None:
-    """Standalone CLI worker loop consuming queued jobs from PostgreSQL/SQLite."""
+    """Standalone CLI worker loop consuming jobs from Redis + PostgreSQL/SQLite."""
+    # Ensure publish_post handler is registered in standalone worker processes
+    import app.api.v1.publishing  # noqa: F401
+
+    settings = get_settings()
+    redis_client = None
+    if settings.REDIS_URL:
+        try:
+            import redis
+
+            redis_client = redis.from_url(settings.REDIS_URL)
+            redis_client.ping()
+            logger.info("Connected standalone worker to Redis queue.")
+        except Exception as exc:
+            logger.warning("Redis unavailable (%s); using DB polling.", exc)
+            redis_client = None
+
     logger.info("ClipForge AI standalone background worker started.")
     while True:
+        _enqueue_due_scheduled_posts()
+
+        if redis_client is not None:
+            try:
+                item = redis_client.blpop("clipforge:jobs", timeout=2)
+                if item:
+                    _, raw_id = item
+                    jid = raw_id.decode("utf-8") if isinstance(raw_id, bytes) else str(raw_id)
+                    execute_job_sync(jid)
+                    continue
+            except Exception as exc:
+                logger.warning("Redis pop error (%s); polling DB.", exc)
+
         queued_ids = []
         with session_scope() as db:
             rows = (

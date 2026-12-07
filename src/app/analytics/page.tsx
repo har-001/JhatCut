@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BarChart3, Download, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/ui/AppShell";
 import { RequireAuth } from "@/components/ui/RequireAuth";
-import { ApiError, apiRequest } from "@/features/shared/api";
+import { API_BASE, ApiError, apiRequest, getStoredAccessToken } from "@/features/shared/api";
 
 interface OverviewResponse {
   workspace: { id: string; name: string; plan_tier: string };
@@ -74,18 +74,41 @@ function AnalyticsContent() {
     }
   };
 
+  const handleExportCsv = async () => {
+    setError(null);
+    try {
+      const token = getStoredAccessToken();
+      const res = await fetch(`${API_BASE}/analytics/usage-ledger/export`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        throw new Error("CSV export failed");
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "clipforge-usage-ledger.csv";
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      setError("Unable to export usage ledger CSV");
+    }
+  };
+
   return (
     <AppShell
       title="Analytics & Usage Ledger"
       subtitle="Only verified workspace telemetry and live platform-returned post metrics (zero fabricated stats)"
       actions={
-        <a
-          href="/api/v1/analytics/usage-ledger/export"
+        <button
+          type="button"
+          onClick={() => void handleExportCsv()}
           className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-graphite px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-500"
         >
           <Download className="h-3.5 w-3.5" />
           Export Ledger CSV
-        </a>
+        </button>
       }
     >
       {error && (

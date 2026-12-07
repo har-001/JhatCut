@@ -1,6 +1,6 @@
 /** Typed API client with automatic JWT bearer injection and refresh-token rotation. */
 
-export const API_BASE = "/api/v1";
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "/api/v1").replace(/\/$/, "");
 
 const ACCESS_KEY = "cf_access_token";
 const REFRESH_KEY = "cf_refresh_token";

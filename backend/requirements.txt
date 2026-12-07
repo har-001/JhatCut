@@ -12,6 +12,7 @@ cryptography>=44.0.0
 email-validator>=2.2.0
 httpx>=0.28.0
 redis>=5.2.0
+boto3>=1.35.0
 opencv-python-headless>=4.10.0
 scenedetect>=0.6.4
 faster-whisper>=1.1.0

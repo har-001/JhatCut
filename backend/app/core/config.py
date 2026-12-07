@@ -1,9 +1,10 @@
 """Application configuration loaded cleanly from environment variables."""
 
 from functools import lru_cache
+import json
 from pathlib import Path
 import secrets
-from typing import List
+from typing import Any, List, Union
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,7 +15,7 @@ REPO_ROOT = BASE_DIR.parent
 
 
 class Settings(BaseSettings):
-    """Strongly-typed backend settings with secure defaults for local dev."""
+    """Strongly-typed backend settings with secure defaults for local dev and cloud deployment."""
 
     model_config = SettingsConfigDict(
         env_file=(str(REPO_ROOT / ".env"), str(BASE_DIR / ".env")),
@@ -28,7 +29,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     FRONTEND_URL: str = "http://localhost:3000"
     BACKEND_URL: str = "http://localhost:8000"
-    CORS_ORIGINS: List[str] = Field(
+    CORS_ORIGINS: Union[List[str], str] = Field(
         default_factory=lambda: [
             "http://localhost:3000",
             "http://127.0.0.1:3000",
@@ -44,16 +45,17 @@ class Settings(BaseSettings):
     SIGNED_URL_TTL_SECONDS: int = 300
     RATE_LIMIT_PER_MINUTE: int = 120
 
-    # Database
+    # Database (supports PostgreSQL in cloud and SQLite locally)
     DATABASE_URL: str = f"sqlite:///{(REPO_ROOT / 'storage' / 'clipforge.db').as_posix()}"
 
     # Queue / Worker
     REDIS_URL: str = ""
     WORKER_INLINE_FALLBACK: bool = True
 
-    # Storage
+    # Storage ("local" or "s3" for AWS S3 / Cloudflare R2 / Supabase S3 / MinIO)
     STORAGE_BACKEND: str = "local"
     STORAGE_LOCAL_ROOT: str = str(REPO_ROOT / "storage" / "private")
+    SIGNED_URL_TTL_CLOUD_SECONDS: int = 1800
     S3_ENDPOINT_URL: str = ""
     S3_BUCKET: str = ""
     S3_ACCESS_KEY: str = ""
@@ -85,6 +87,36 @@ class Settings(BaseSettings):
     X_CLIENT_ID: str = ""
     X_CLIENT_SECRET: str = ""
 
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Normalize managed cloud Postgres URIs (postgres:// or postgresql://) to psycopg2."""
+        val = (value or "").strip()
+        if val.startswith("postgres://"):
+            return "postgresql+psycopg2://" + val[len("postgres://") :]
+        if val.startswith("postgresql://") and "+psycopg" not in val and "+asyncpg" not in val:
+            return "postgresql+psycopg2://" + val[len("postgresql://") :]
+        return val
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: Any) -> List[str]:
+        if isinstance(value, list):
+            return [str(v).strip() for v in value if str(v).strip()]
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return []
+            if raw.startswith("["):
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, list):
+                        return [str(v).strip() for v in parsed if str(v).strip()]
+                except json.JSONDecodeError:
+                    pass
+            return [part.strip() for part in raw.split(",") if part.strip()]
+        return ["http://localhost:3000"]
+
     @field_validator("SECRET_KEY")
     @classmethod
     def validate_secret_key(cls, value: str, info) -> str:
@@ -96,6 +128,18 @@ class Settings(BaseSettings):
         if not value:
             return secrets.token_urlsafe(48)
         return value
+
+    @property
+    def effective_cors_origins(self) -> List[str]:
+        origins = list(self.CORS_ORIGINS) if isinstance(self.CORS_ORIGINS, list) else []
+        fe = (self.FRONTEND_URL or "").strip().rstrip("/")
+        if fe and fe not in origins:
+            origins.append(fe)
+        return origins
+
+    @property
+    def is_s3_backend(self) -> bool:
+        return self.STORAGE_BACKEND.lower() == "s3"
 
     @property
     def storage_root_path(self) -> Path:
@@ -117,5 +161,6 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     settings = Settings()
     settings.storage_root_path.mkdir(parents=True, exist_ok=True)
-    (REPO_ROOT / "storage").mkdir(parents=True, exist_ok=True)
+    if settings.DATABASE_URL.startswith("sqlite"):
+        (REPO_ROOT / "storage").mkdir(parents=True, exist_ok=True)
     return settings

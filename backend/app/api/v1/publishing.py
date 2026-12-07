@@ -75,9 +75,15 @@ def _run_publish_post_job(job_id: str) -> None:
         pjob.attempt_count += 1
         attempt_no = pjob.attempt_count
         access_token = decrypt_secret(conn.encrypted_access_token)
-        video_path = storage.resolve_path(asset.storage_key)
+        asset_storage_key = asset.storage_key
         adapter = _get_adapter(pjob.platform)
         meta = dict(conn.metadata_json or {})
+        if storage.is_s3 and "public_video_url" not in meta:
+            meta["public_video_url"] = storage.create_signed_url(
+                asset_storage_key,
+                user_id=pjob.owner_id,
+                ttl_seconds=1800,
+            )
 
         pjob_id = pjob.id
         workspace_id = pjob.workspace_id
@@ -95,16 +101,17 @@ def _run_publish_post_job(job_id: str) -> None:
             j.stage = "uploading_to_platform"
             j.progress = 35
 
-    outcome = adapter.publish_video(
-        access_token=access_token,
-        video_path=video_path,
-        title=title,
-        caption=caption,
-        hashtags=hashtags,
-        visibility=visibility,
-        scheduled_for=scheduled_for,
-        metadata=meta,
-    )
+    with storage.open_local_copy(asset_storage_key) as video_path:
+        outcome = adapter.publish_video(
+            access_token=access_token,
+            video_path=video_path,
+            title=title,
+            caption=caption,
+            hashtags=hashtags,
+            visibility=visibility,
+            scheduled_for=scheduled_for,
+            metadata=meta,
+        )
 
     with session_scope() as db:
         pjob = db.query(PublishJob).filter(PublishJob.id == pjob_id).first()
