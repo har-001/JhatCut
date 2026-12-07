@@ -23,16 +23,16 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      line-height: 1.55;
-      padding: 32px 20px 64px;
+      line-height: 1.5;
+      padding: 28px 20px 56px;
     }
-    .container { max-width: 1140px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
       background: linear-gradient(180deg, #161c2d 0%, #0d111c 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 28px;
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 22px;
     }
     .badge {
       display: inline-block;
@@ -44,56 +44,60 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 3px 9px;
     }
-    h1 { margin: 12px 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    h1 { margin: 10px 0 6px; font-size: 26px; letter-spacing: -0.02em; }
     h2 {
-      margin: 36px 0 14px;
-      font-size: 20px;
+      margin: 28px 0 12px;
+      font-size: 18px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      padding-bottom: 6px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
-    h3 { margin: 22px 0 10px; font-size: 15px; color: var(--sky); }
-    p { color: var(--muted); margin: 6px 0 14px; font-size: 14px; }
+    h3 {
+      margin: 16px 0 8px;
+      font-size: 14.5px;
+      color: var(--sky);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li { color: var(--muted); margin: 5px 0 10px; font-size: 13.5px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 20px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      break-inside: avoid;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      break-inside: avoid;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
     th {
       text-align: left;
       background: var(--panel);
       color: #cbd5e1;
       font-weight: 600;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
     td {
-      padding: 11px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
       vertical-align: middle;
     }
+    tr { break-inside: avoid; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
     a.btn-link {
       display: inline-block;
       color: var(--sky);
@@ -101,73 +105,157 @@
       font-weight: 500;
       border: 1px solid rgba(56, 189, 248, 0.35);
       background: rgba(56, 189, 248, 0.08);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       white-space: nowrap;
     }
-    a.btn-link:hover { background: rgba(56, 189, 248, 0.18); }
+    a.text-link { color: var(--sky); text-decoration: underline; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       background: #080b13;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 2px 6px;
-      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 1.5px 5px;
+      border-radius: 4px;
       color: #e2e8f0;
     }
     .code-block {
       position: relative;
       background: #080b13;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin: 10px 0 16px;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 8px 0 14px;
       overflow-x: auto;
+      break-inside: avoid;
     }
     .code-block pre {
       margin: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       color: #e2e8f0;
-      line-height: 1.5;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
     .copy-btn {
       background: var(--panel);
       color: #e2e8f0;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 11.5px;
+      padding: 4px 9px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .copy-btn:hover { border-color: var(--sky); color: var(--sky); }
-    .code-block .copy-btn { position: absolute; top: 10px; right: 10px; }
+    .code-block .copy-btn { position: absolute; top: 8px; right: 8px; }
     .step-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
       background: rgba(99, 102, 241, 0.22);
       border: 1px solid rgba(99, 102, 241, 0.45);
       color: #a5b4fc;
       font-family: ui-monospace, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       margin-right: 8px;
     }
     .note {
       border-left: 3px solid var(--amber);
-      background: rgba(251, 191, 36, 0.07);
-      padding: 12px 16px;
-      border-radius: 0 10px 10px 0;
-      font-size: 13.5px;
+      background: rgba(251, 191, 36, 0.08);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12.8px;
       color: #fde68a;
-      margin: 14px 0;
+      margin: 10px 0;
+      break-inside: avoid;
     }
     svg { width: 100%; height: auto; display: block; }
+    .print-url { display: none; font-size: 11px; color: #475569; font-family: ui-monospace, monospace; }
+
+    /* Clean high-contrast light editorial styling for PDF export */
+    @media print {
+      @page { size: A4; margin: 11mm 12mm; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        padding: 0;
+      }
+      .container { max-width: 100%; }
+      header {
+        background: #0f172a;
+        color: #ffffff;
+        border: 1px solid #1e293b;
+        padding: 18px 22px;
+      }
+      header p { color: #cbd5e1; }
+      h2 {
+        color: #0f172a;
+        border-bottom: 2px solid #e2e8f0;
+        margin-top: 22px;
+      }
+      h3 { color: #4338ca; }
+      p, li { color: #334155; }
+      .card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        padding: 14px 16px;
+      }
+      .card-svg {
+        background: #0d111c !important;
+        border: 1px solid #1e293b !important;
+      }
+      .grid-2 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .table-wrap {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+      }
+      th {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-bottom: 1.5px solid #cbd5e1;
+      }
+      td {
+        color: #1e293b;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      code {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #0f172a;
+      }
+      .code-block {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+      }
+      .code-block pre { color: #0f172a; }
+      .note {
+        background: #fffbeb;
+        border-left: 3px solid #d97706;
+        color: #78350f;
+      }
+      a.btn-link {
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        color: #3730a3;
+      }
+      a.text-link { color: #3730a3; }
+      .step-num {
+        background: #4f46e5;
+        color: #ffffff;
+        border-color: #4338ca;
+      }
+      .copy-btn, .col-copy { display: none !important; }
+      .print-url { display: block; margin-top: 3px; font-size: 9.5px; color: #475569; white-space: nowrap; }
+    }
   </style>
 </head>
 <body>
@@ -175,11 +263,11 @@
   <header>
     <span class="badge">ClipForge AI • JhatCut • Cloud Architecture &amp; Manual Guide</span>
     <h1>Cloud Deployment Plan &amp; Copy-Paste Setup Guide</h1>
-    <p>Everything needed to deploy Next.js (Vercel) + FastAPI &amp; FFmpeg Worker (Render/Railway) + PostgreSQL + Redis + Cloudflare R2 Private Video Storage + Optional Social OAuth.</p>
+    <p>Complete production cloud setup: Next.js (Vercel) + FastAPI &amp; FFmpeg Worker (Render/Railway) + Managed PostgreSQL + Managed Redis + Cloudflare R2 Private Video Vault + Optional AI &amp; Social OAuth.</p>
   </header>
 
-  <h2>1. Visual Cloud Architecture Graph</h2>
-  <div class="card">
+  <h2>1. Visual Cloud Architecture &amp; Data Flow</h2>
+  <div class="card card-svg">
     <svg viewBox="0 0 1040 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ClipForge Cloud Architecture Diagram">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -190,7 +278,6 @@
         </marker>
       </defs>
 
-      <!-- Group Boxes -->
       <rect x="20" y="135" width="210" height="170" rx="12" fill="#0b0f1a" stroke="#334155" stroke-dasharray="5,4"/>
       <text x="35" y="160" fill="#94a3b8" font-size="11" font-family="monospace">CLIENT LAYER</text>
 
@@ -203,45 +290,36 @@
       <rect x="845" y="95" width="175" height="250" rx="12" fill="#0b0f1a" stroke="#334155" stroke-dasharray="5,4"/>
       <text x="860" y="120" fill="#94a3b8" font-size="11" font-family="monospace">OPTIONAL APIS</text>
 
-      <!-- Nodes -->
-      <!-- Browser -->
       <rect x="40" y="185" width="170" height="72" rx="10" fill="#131826" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="125" y="216" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Creator Browser</text>
       <text x="125" y="236" text-anchor="middle" fill="#94a3b8" font-size="11.5">3D Studio + Video Editor</text>
 
-      <!-- Vercel -->
       <rect x="298" y="65" width="200" height="74" rx="10" fill="#131826" stroke="#6366f1" stroke-width="1.5"/>
       <text x="398" y="96" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Vercel Frontend</text>
       <text x="398" y="117" text-anchor="middle" fill="#a5b4fc" font-size="11.5">Next.js 15 + Three.js</text>
 
-      <!-- FastAPI -->
       <rect x="298" y="180" width="200" height="78" rx="10" fill="#131826" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="398" y="213" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Render Web API</text>
       <text x="398" y="234" text-anchor="middle" fill="#7dd3fc" font-size="11.5">FastAPI + Auth + Presign</text>
 
-      <!-- Worker -->
       <rect x="298" y="302" width="200" height="86" rx="10" fill="#131826" stroke="#34d399" stroke-width="1.5"/>
       <text x="398" y="335" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Render FFmpeg Worker</text>
       <text x="398" y="355" text-anchor="middle" fill="#6ee7b7" font-size="11.5">FFmpeg + Whisper + OpenCV</text>
       <text x="398" y="372" text-anchor="middle" fill="#94a3b8" font-size="10.5">python -m app.workers.runner</text>
 
-      <!-- Postgres -->
       <rect x="592" y="65" width="192" height="76" rx="10" fill="#131826" stroke="#6366f1" stroke-width="1.5"/>
       <text x="688" y="97" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">PostgreSQL 16</text>
       <text x="688" y="117" text-anchor="middle" fill="#94a3b8" font-size="11.5">Render DB / Neon / Supabase</text>
 
-      <!-- Redis -->
       <rect x="592" y="182" width="192" height="76" rx="10" fill="#131826" stroke="#fbbf24" stroke-width="1.5"/>
       <text x="688" y="214" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Redis Queue</text>
       <text x="688" y="234" text-anchor="middle" fill="#94a3b8" font-size="11.5">Render Redis / Upstash</text>
 
-      <!-- R2 -->
       <rect x="592" y="304" width="192" height="84" rx="10" fill="#131826" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="688" y="336" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Cloudflare R2 Vault</text>
       <text x="688" y="356" text-anchor="middle" fill="#7dd3fc" font-size="11.5">Private Bucket + HTTPS URLs</text>
       <text x="688" y="373" text-anchor="middle" fill="#94a3b8" font-size="10.5">Zero egress fees</text>
 
-      <!-- External -->
       <rect x="862" y="150" width="142" height="66" rx="10" fill="#131826" stroke="#475569"/>
       <text x="933" y="179" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Gemini / OpenAI</text>
       <text x="933" y="198" text-anchor="middle" fill="#94a3b8" font-size="11">Hinglish ASR / NL</text>
@@ -250,7 +328,6 @@
       <text x="933" y="276" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Social Platforms</text>
       <text x="933" y="295" text-anchor="middle" fill="#94a3b8" font-size="11">YT, Meta, TikTok, X</text>
 
-      <!-- Arrows -->
       <line x1="210" y1="200" x2="294" y2="105" stroke="#818cf8" stroke-width="1.6" marker-end="url(#arrow-indigo)" />
       <line x1="210" y1="220" x2="294" y2="220" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow)" />
       <path d="M 125 257 L 125 426 L 688 426 L 688 392" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)" />
@@ -260,97 +337,92 @@
       <line x1="498" y1="220" x2="588" y2="220" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
       <line x1="498" y1="240" x2="588" y2="330" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
 
-      <!-- Worker to R2 / Postgres -->
       <line x1="592" y1="242" x2="502" y2="322" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
       <line x1="498" y1="346" x2="588" y2="346" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
       <path d="M 498 318 L 542 318 L 542 128 L 588 128" fill="none" stroke="#818cf8" stroke-width="1.4" marker-end="url(#arrow-indigo)" />
 
-      <!-- Route Worker -> External APIs cleanly around bottom of R2 -->
       <path d="M 498 376 L 542 376 L 542 404 L 826 404 L 826 185 L 858 185" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow)" />
       <path d="M 826 404 L 826 282 L 858 282" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arrow)" />
     </svg>
   </div>
 
   <h3>7-Step Launch Pipeline</h3>
-  <div class="card">
-    <svg viewBox="0 0 1040 82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="7 Step Deployment Pipeline">
+  <div class="card card-svg">
+    <svg viewBox="0 0 1040 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="7 Step Deployment Pipeline">
       <defs>
         <marker id="stepArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
         </marker>
       </defs>
       <g font-family="sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
-        <rect x="6" y="16" width="126" height="48" rx="8" fill="#131826" stroke="#6366f1"/><text x="69" y="44" fill="#fff">1. Generate Keys</text>
-        <line x1="132" y1="40" x2="152" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="155" y="16" width="126" height="48" rx="8" fill="#131826" stroke="#38bdf8"/><text x="218" y="44" fill="#fff">2. Setup R2 Vault</text>
-        <line x1="281" y1="40" x2="301" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="304" y="16" width="132" height="48" rx="8" fill="#131826" stroke="#34d399"/><text x="370" y="44" fill="#fff">3. Deploy Render</text>
-        <line x1="436" y1="40" x2="456" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="459" y="16" width="126" height="48" rx="8" fill="#131826" stroke="#6366f1"/><text x="522" y="44" fill="#fff">4. Deploy Vercel</text>
-        <line x1="585" y1="40" x2="605" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="608" y="16" width="128" height="48" rx="8" fill="#131826" stroke="#fbbf24"/><text x="672" y="44" fill="#fff">5. Wire CORS/URLs</text>
-        <line x1="736" y1="40" x2="756" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="759" y="16" width="128" height="48" rx="8" fill="#131826" stroke="#38bdf8"/><text x="823" y="44" fill="#fff">6. Check /settings</text>
-        <line x1="887" y1="40" x2="907" y2="40" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
-        <rect x="910" y="16" width="124" height="48" rx="8" fill="#131826" stroke="#475569"/><text x="972" y="44" fill="#cbd5e1">7. AI / OAuth</text>
+        <rect x="6" y="16" width="126" height="46" rx="8" fill="#131826" stroke="#6366f1"/><text x="69" y="43" fill="#fff">1. Generate Keys</text>
+        <line x1="132" y1="39" x2="152" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="155" y="16" width="126" height="46" rx="8" fill="#131826" stroke="#38bdf8"/><text x="218" y="43" fill="#fff">2. Setup R2 Vault</text>
+        <line x1="281" y1="39" x2="301" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="304" y="16" width="132" height="46" rx="8" fill="#131826" stroke="#34d399"/><text x="370" y="43" fill="#fff">3. Deploy Render</text>
+        <line x1="436" y1="39" x2="456" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="459" y="16" width="126" height="46" rx="8" fill="#131826" stroke="#6366f1"/><text x="522" y="43" fill="#fff">4. Deploy Vercel</text>
+        <line x1="585" y1="39" x2="605" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="608" y="16" width="128" height="46" rx="8" fill="#131826" stroke="#fbbf24"/><text x="672" y="43" fill="#fff">5. Wire CORS/URLs</text>
+        <line x1="736" y1="39" x2="756" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="759" y="16" width="128" height="46" rx="8" fill="#131826" stroke="#38bdf8"/><text x="823" y="43" fill="#fff">6. Check /settings</text>
+        <line x1="887" y1="39" x2="907" y2="39" stroke="#6366f1" stroke-width="1.6" marker-end="url(#stepArr)"/>
+        <rect x="910" y="16" width="124" height="46" rx="8" fill="#131826" stroke="#475569"/><text x="972" y="43" fill="#cbd5e1">7. AI / OAuth</text>
       </g>
     </svg>
   </div>
 
-  <h2>2. Direct Portal Links (Click to Open)</h2>
-  <div class="grid-2">
-    <div>
-      <h3>Cloud Infrastructure</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Service</th><th>Use For</th><th>Link</th></tr></thead>
-          <tbody>
-            <tr><td><strong>GitHub Repo</strong></td><td>Source code (<code>main</code>)</td><td><a class="btn-link" target="_blank" href="https://github.com/har-001/JhatCut">Open Repo</a></td></tr>
-            <tr><td><strong>Render Blueprints</strong></td><td>Auto-deploy API, Worker, DB, Redis</td><td><a class="btn-link" target="_blank" href="https://dashboard.render.com/blueprints">Open Render</a></td></tr>
-            <tr><td><strong>Vercel</strong></td><td>Deploy Next.js Frontend</td><td><a class="btn-link" target="_blank" href="https://vercel.com/new">Open Vercel</a></td></tr>
-            <tr><td><strong>Cloudflare R2</strong></td><td>Private video storage + API keys</td><td><a class="btn-link" target="_blank" href="https://dash.cloudflare.com">Open Cloudflare</a></td></tr>
-            <tr><td><strong>Neon</strong> (Alt DB)</td><td>Free PostgreSQL 16</td><td><a class="btn-link" target="_blank" href="https://console.neon.tech">Open Neon</a></td></tr>
-            <tr><td><strong>Upstash</strong> (Alt Redis)</td><td>Free serverless Redis</td><td><a class="btn-link" target="_blank" href="https://console.upstash.com">Open Upstash</a></td></tr>
-            <tr><td><strong>Railway</strong> (Alt Host)</td><td>Alternative Docker host</td><td><a class="btn-link" target="_blank" href="https://railway.app/new">Open Railway</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div>
-      <h3>Optional AI &amp; Social OAuth Consoles</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Platform</th><th>Credentials</th><th>Link</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Google AI Studio</strong></td><td><code>GEMINI_API_KEY</code></td><td><a class="btn-link" target="_blank" href="https://aistudio.google.com/apikey">Get Key</a></td></tr>
-            <tr><td><strong>OpenAI</strong></td><td><code>OPENAI_API_KEY</code></td><td><a class="btn-link" target="_blank" href="https://platform.openai.com/api-keys">Get Key</a></td></tr>
-            <tr><td><strong>Google Cloud</strong></td><td>YouTube OAuth 2.0</td><td><a class="btn-link" target="_blank" href="https://console.cloud.google.com/apis/credentials">Open Console</a></td></tr>
-            <tr><td><strong>Meta Developers</strong></td><td>Instagram &amp; Facebook</td><td><a class="btn-link" target="_blank" href="https://developers.facebook.com/apps/">Open Meta</a></td></tr>
-            <tr><td><strong>TikTok Dev</strong></td><td>Content Posting API</td><td><a class="btn-link" target="_blank" href="https://developers.tiktok.com/">Open TikTok</a></td></tr>
-            <tr><td><strong>LinkedIn Dev</strong></td><td>Share on LinkedIn</td><td><a class="btn-link" target="_blank" href="https://www.linkedin.com/developers/apps">Open LinkedIn</a></td></tr>
-            <tr><td><strong>X Portal</strong></td><td>OAuth 2.0 + Media</td><td><a class="btn-link" target="_blank" href="https://developer.x.com/en/portal/dashboard">Open X Portal</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <h2>2. Cloud Stack Plan &amp; Direct Portal Links</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Primary Choice</th><th>Alternative</th><th>Free / Starter Tier</th><th>Direct Link</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Source Code</strong></td><td>GitHub (<code>har-001/JhatCut</code>)</td><td>—</td><td>Free</td><td><a class="btn-link" target="_blank" href="https://github.com/har-001/JhatCut">Open Repo</a><span class="print-url">https://github.com/har-001/JhatCut</span></td></tr>
+        <tr><td><strong>Frontend</strong></td><td>Vercel (Next.js 15)</td><td>Docker VPS</td><td>Free Hobby</td><td><a class="btn-link" target="_blank" href="https://vercel.com/new">Open Vercel</a><span class="print-url">https://vercel.com/new</span></td></tr>
+        <tr><td><strong>Backend + Worker</strong></td><td>Render Blueprint (<code>render.yaml</code>)</td><td>Railway</td><td>Starter (~1-2GB RAM)</td><td><a class="btn-link" target="_blank" href="https://dashboard.render.com/blueprints">Open Render</a><span class="print-url">https://dashboard.render.com/blueprints</span></td></tr>
+        <tr><td><strong>PostgreSQL DB</strong></td><td>Render Postgres</td><td>Neon / Supabase</td><td>Neon: 0.5 GB Free</td><td><a class="btn-link" target="_blank" href="https://console.neon.tech">Open Neon</a><span class="print-url">https://console.neon.tech</span></td></tr>
+        <tr><td><strong>Redis Queue</strong></td><td>Render Key Value</td><td>Upstash Redis</td><td>Upstash: 10k cmds/day</td><td><a class="btn-link" target="_blank" href="https://console.upstash.com">Open Upstash</a><span class="print-url">https://console.upstash.com</span></td></tr>
+        <tr><td><strong>Video Vault</strong></td><td>Cloudflare R2 (S3 API)</td><td>AWS S3 / Supabase S3</td><td>10 GB Free + $0 egress</td><td><a class="btn-link" target="_blank" href="https://dash.cloudflare.com">Open Cloudflare</a><span class="print-url">https://dash.cloudflare.com</span></td></tr>
+        <tr><td><strong>Railway (Alt)</strong></td><td>Docker Web + Worker</td><td>Render</td><td>Usage-based starter</td><td><a class="btn-link" target="_blank" href="https://railway.app/new">Open Railway</a><span class="print-url">https://railway.app/new</span></td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <h2>3. Step-by-Step Copy-Paste Setup</h2>
+  <h3>Optional AI &amp; Social OAuth Portals</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Platform</th><th>Env Keys (Add on Render Backend + Worker)</th><th>Console Link</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Gemini AI</strong></td><td><code>GEMINI_API_KEY</code></td><td><a class="btn-link" target="_blank" href="https://aistudio.google.com/apikey">Open AI Studio</a><span class="print-url">https://aistudio.google.com/apikey</span></td></tr>
+        <tr><td><strong>OpenAI</strong></td><td><code>OPENAI_API_KEY</code></td><td><a class="btn-link" target="_blank" href="https://platform.openai.com/api-keys">Open OpenAI</a><span class="print-url">https://platform.openai.com/api-keys</span></td></tr>
+        <tr><td><strong>YouTube Shorts</strong></td><td><code>YOUTUBE_CLIENT_ID</code>, <code>YOUTUBE_CLIENT_SECRET</code></td><td><a class="btn-link" target="_blank" href="https://console.cloud.google.com/apis/credentials">Google Cloud</a><span class="print-url">https://console.cloud.google.com/apis/credentials</span></td></tr>
+        <tr><td><strong>Instagram &amp; Facebook</strong></td><td><code>META_APP_ID</code>, <code>META_APP_SECRET</code></td><td><a class="btn-link" target="_blank" href="https://developers.facebook.com/apps/">Meta Apps</a><span class="print-url">https://developers.facebook.com/apps/</span></td></tr>
+        <tr><td><strong>TikTok</strong></td><td><code>TIKTOK_CLIENT_KEY</code>, <code>TIKTOK_CLIENT_SECRET</code></td><td><a class="btn-link" target="_blank" href="https://developers.tiktok.com/">TikTok Dev</a><span class="print-url">https://developers.tiktok.com/</span></td></tr>
+        <tr><td><strong>LinkedIn</strong></td><td><code>LINKEDIN_CLIENT_ID</code>, <code>LINKEDIN_CLIENT_SECRET</code></td><td><a class="btn-link" target="_blank" href="https://www.linkedin.com/developers/apps">LinkedIn Dev</a><span class="print-url">https://www.linkedin.com/developers/apps</span></td></tr>
+        <tr><td><strong>X (Twitter)</strong></td><td><code>X_CLIENT_ID</code>, <code>X_CLIENT_SECRET</code></td><td><a class="btn-link" target="_blank" href="https://developer.x.com/en/portal/dashboard">X Portal</a><span class="print-url">https://developer.x.com/en/portal/dashboard</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Step-by-Step Copy-Paste Instructions</h2>
 
   <div class="card">
-    <h3><span class="step-num">1</span>Generate Security Keys (On Your PC)</h3>
-    <p>Run this in PowerShell inside your project folder and keep the output open:</p>
+    <h3><span class="step-num">1</span>Generate Security Keys on Your PC</h3>
+    <p>Open PowerShell inside <code>C:\Users\harsh_2pgm3oe\OneDrive\Documents\Coding\Project\JhatCut</code> and run:</p>
     <div class="code-block">
       <button class="copy-btn" onclick="copyText(this)">Copy</button>
       <pre>.\backend\.venv\Scripts\python.exe scripts\generate_secrets.py</pre>
     </div>
+    <p>Keep the printed <code>SECRET_KEY</code> and <code>ENCRYPTION_KEY</code> ready. Paste the <strong>exact same values</strong> on both Backend and Worker.</p>
   </div>
 
   <div class="card">
-    <h3><span class="step-num">2</span>Create Private Bucket &amp; Keys on Cloudflare R2</h3>
-    <p>1. Open <a class="btn-link" target="_blank" href="https://dash.cloudflare.com">Cloudflare Dashboard</a> &rarr; <strong>R2 Object Storage</strong> &rarr; <strong>Create bucket</strong> &rarr; Name: <code>clipforge-private-vault</code> (keep Public Access <strong>OFF</strong>).</p>
-    <p>2. Open bucket <strong>Settings</strong> &rarr; <strong>CORS Policy</strong> &rarr; paste this JSON:</p>
+    <h3><span class="step-num">2</span>Create Private Video Vault on Cloudflare R2</h3>
+    <ol>
+      <li>Open <a class="text-link" target="_blank" href="https://dash.cloudflare.com">dash.cloudflare.com</a> &rarr; <strong>R2 Object Storage</strong> &rarr; <strong>Create bucket</strong>.</li>
+      <li>Bucket name: <code>clipforge-private-vault</code> (keep <strong>Public Access OFF</strong>).</li>
+      <li>Open bucket <strong>Settings</strong> &rarr; <strong>CORS Policy</strong> &rarr; click <strong>Add CORS policy</strong> and paste:</li>
+    </ol>
     <div class="code-block">
       <button class="copy-btn" onclick="copyText(this)">Copy JSON</button>
       <pre>[
@@ -366,42 +438,52 @@
   }
 ]</pre>
     </div>
-    <p>3. Go to <strong>R2 Overview</strong> &rarr; <strong>Manage R2 API Tokens</strong> &rarr; <strong>Create API Token</strong> (<code>Object Read &amp; Write</code> on <code>clipforge-private-vault</code>) and save Access Key, Secret Key, and Endpoint URL.</p>
+    <ol start="4">
+      <li>Go to <strong>R2 Overview</strong> &rarr; <strong>Manage R2 API Tokens</strong> &rarr; <strong>Create API Token</strong> (<code>Object Read &amp; Write</code> on <code>clipforge-private-vault</code>).</li>
+      <li>Save <code>S3_ACCESS_KEY</code>, <code>S3_SECRET_KEY</code>, and <code>S3_ENDPOINT_URL</code> (<code>https://&lt;ACCOUNT_ID&gt;.r2.cloudflarestorage.com</code>).</li>
+    </ol>
   </div>
 
   <div class="card">
     <h3><span class="step-num">3</span>Deploy Backend, Worker, PostgreSQL &amp; Redis on Render</h3>
-    <p>Open <a class="btn-link" target="_blank" href="https://dashboard.render.com/blueprints">Render Blueprints</a> &rarr; select <code>har-001/JhatCut</code> (<code>main</code>). Enter these exact values on <strong>both</strong> <code>clipforge-backend</code> and <code>clipforge-worker</code>:</p>
+    <ol>
+      <li>Open <a class="text-link" target="_blank" href="https://dashboard.render.com/blueprints">dashboard.render.com/blueprints</a> &rarr; click <strong>New Blueprint Instance</strong> &rarr; select <code>har-001/JhatCut</code> (<code>main</code>).</li>
+      <li>Render reads <code>render.yaml</code> and creates <code>clipforge-db</code>, <code>clipforge-redis</code>, <code>clipforge-backend</code>, and <code>clipforge-worker</code>.</li>
+      <li>Enter these exact variables on <strong>both</strong> <code>clipforge-backend</code> and <code>clipforge-worker</code>:</li>
+    </ol>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Variable Name</th><th>Exact Value / Format</th><th>Copy</th></tr></thead>
+        <thead><tr><th>Variable Name</th><th>Exact Value / Format</th><th class="col-copy">Copy</th></tr></thead>
         <tbody>
-          <tr><td><code>ENVIRONMENT</code></td><td><code>production</code></td><td><button class="copy-btn" onclick="copyLiteral('production', this)">Copy</button></td></tr>
-          <tr><td><code>STORAGE_BACKEND</code></td><td><code>s3</code></td><td><button class="copy-btn" onclick="copyLiteral('s3', this)">Copy</button></td></tr>
-          <tr><td><code>WORKER_INLINE_FALLBACK</code></td><td><code>false</code></td><td><button class="copy-btn" onclick="copyLiteral('false', this)">Copy</button></td></tr>
-          <tr><td><code>SECRET_KEY</code></td><td><em>Same key printed in Step 1 (on both Backend &amp; Worker)</em></td><td>—</td></tr>
-          <tr><td><code>ENCRYPTION_KEY</code></td><td><em>Same key printed in Step 1 (on both Backend &amp; Worker)</em></td><td>—</td></tr>
-          <tr><td><code>S3_ENDPOINT_URL</code></td><td><code>https://&lt;ACCOUNT_ID&gt;.r2.cloudflarestorage.com</code></td><td>—</td></tr>
-          <tr><td><code>S3_BUCKET</code></td><td><code>clipforge-private-vault</code></td><td><button class="copy-btn" onclick="copyLiteral('clipforge-private-vault', this)">Copy</button></td></tr>
-          <tr><td><code>S3_ACCESS_KEY</code></td><td><em>Cloudflare R2 Access Key ID</em></td><td>—</td></tr>
-          <tr><td><code>S3_SECRET_KEY</code></td><td><em>Cloudflare R2 Secret Access Key</em></td><td>—</td></tr>
-          <tr><td><code>S3_REGION</code></td><td><code>auto</code></td><td><button class="copy-btn" onclick="copyLiteral('auto', this)">Copy</button></td></tr>
+          <tr><td><code>ENVIRONMENT</code></td><td><code>production</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('production', this)">Copy</button></td></tr>
+          <tr><td><code>STORAGE_BACKEND</code></td><td><code>s3</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('s3', this)">Copy</button></td></tr>
+          <tr><td><code>WORKER_INLINE_FALLBACK</code></td><td><code>false</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('false', this)">Copy</button></td></tr>
+          <tr><td><code>SECRET_KEY</code></td><td><em>Same key from Step 1 (identical on Backend &amp; Worker)</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>ENCRYPTION_KEY</code></td><td><em>Same key from Step 1 (identical on Backend &amp; Worker)</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>DATABASE_URL</code></td><td><em>Auto-linked by Render (or Neon PostgreSQL URI)</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>REDIS_URL</code></td><td><em>Auto-linked by Render (or Upstash Redis URI)</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>S3_ENDPOINT_URL</code></td><td><code>https://&lt;ACCOUNT_ID&gt;.r2.cloudflarestorage.com</code></td><td class="col-copy">—</td></tr>
+          <tr><td><code>S3_BUCKET</code></td><td><code>clipforge-private-vault</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('clipforge-private-vault', this)">Copy</button></td></tr>
+          <tr><td><code>S3_ACCESS_KEY</code></td><td><em>Cloudflare R2 Access Key ID</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>S3_SECRET_KEY</code></td><td><em>Cloudflare R2 Secret Access Key</em></td><td class="col-copy">—</td></tr>
+          <tr><td><code>S3_REGION</code></td><td><code>auto</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('auto', this)">Copy</button></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="note"><strong>Note:</strong> Do not deploy FastAPI/FFmpeg on Vercel. Render Blueprint automatically provisions <code>clipforge-db</code> (Postgres) and <code>clipforge-redis</code> alongside Backend and Worker.</div>
+    <p><strong>Alternative (Neon + Upstash + Railway):</strong> Create Postgres at <code>console.neon.tech</code> &amp; Redis at <code>console.upstash.com</code>, then deploy <code>backend/Dockerfile</code> twice on Railway (Worker start command: <code>python -m app.workers.runner</code>).</p>
+    <div class="note"><strong>Rule:</strong> Never deploy FastAPI/FFmpeg on Vercel Serverless (no FFmpeg binary and short timeouts). Keep backend &amp; worker on Render or Railway.</div>
   </div>
 
   <div class="card">
     <h3><span class="step-num">4</span>Deploy Next.js Frontend on Vercel</h3>
-    <p>Open <a class="btn-link" target="_blank" href="https://vercel.com/new">Vercel New Project</a> &rarr; import <code>har-001/JhatCut</code> &rarr; add these 3 Environment Variables:</p>
+    <p>Open <a class="text-link" target="_blank" href="https://vercel.com/new">vercel.com/new</a> &rarr; import <code>har-001/JhatCut</code> (Root Directory: <code>./</code>) and add these 3 Environment Variables:</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Variable Name</th><th>Value to Enter (Replace Backend URL)</th><th>Copy Key</th></tr></thead>
+        <thead><tr><th>Variable Name</th><th>Value to Enter (Use Your Render URL)</th><th class="col-copy">Copy Key</th></tr></thead>
         <tbody>
-          <tr><td><code>BACKEND_INTERNAL_URL</code></td><td><code>https://clipforge-backend.onrender.com</code></td><td><button class="copy-btn" onclick="copyLiteral('BACKEND_INTERNAL_URL', this)">Copy Key</button></td></tr>
-          <tr><td><code>NEXT_PUBLIC_API_URL</code></td><td><code>https://clipforge-backend.onrender.com/api/v1</code></td><td><button class="copy-btn" onclick="copyLiteral('NEXT_PUBLIC_API_URL', this)">Copy Key</button></td></tr>
-          <tr><td><code>NEXT_PUBLIC_APP_NAME</code></td><td><code>ClipForge AI</code></td><td><button class="copy-btn" onclick="copyLiteral('NEXT_PUBLIC_APP_NAME', this)">Copy Key</button></td></tr>
+          <tr><td><code>BACKEND_INTERNAL_URL</code></td><td><code>https://clipforge-backend.onrender.com</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('BACKEND_INTERNAL_URL', this)">Copy Key</button></td></tr>
+          <tr><td><code>NEXT_PUBLIC_API_URL</code></td><td><code>https://clipforge-backend.onrender.com/api/v1</code></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('NEXT_PUBLIC_API_URL', this)">Copy Key</button></td></tr>
+          <tr><td><code>NEXT_PUBLIC_APP_NAME</code></td><td><code>ClipForge AI</code> <em>(or <code>JhatCut</code>)</em></td><td class="col-copy"><button class="copy-btn" onclick="copyLiteral('NEXT_PUBLIC_APP_NAME', this)">Copy Key</button></td></tr>
         </tbody>
       </table>
     </div>
@@ -409,14 +491,18 @@
 
   <div class="card">
     <h3><span class="step-num">5</span>Wire Final Domains (Render Backend + R2 CORS)</h3>
-    <p>Once Vercel gives you your live URL (for example <code>https://jhatcut.vercel.app</code>):</p>
-    <p>1. Set on Render <code>clipforge-backend</code>: <code>FRONTEND_URL=https://jhatcut.vercel.app</code>, <code>CORS_ORIGINS=https://jhatcut.vercel.app</code>, <code>BACKEND_URL=https://clipforge-backend.onrender.com</code></p>
-    <p>2. Update Cloudflare R2 CORS Policy replacing <code>https://your-app.vercel.app</code> with <code>https://jhatcut.vercel.app</code>.</p>
+    <ol>
+      <li>In Render &rarr; <code>clipforge-backend</code> &rarr; <strong>Environment</strong>, set:
+        <code>FRONTEND_URL=https://jhatcut.vercel.app</code>,
+        <code>CORS_ORIGINS=https://jhatcut.vercel.app</code>, and
+        <code>BACKEND_URL=https://clipforge-backend.onrender.com</code>.</li>
+      <li>In Cloudflare R2 &rarr; <code>clipforge-private-vault</code> &rarr; <strong>CORS Policy</strong>, replace <code>https://your-app.vercel.app</code> with your live Vercel URL.</li>
+    </ol>
   </div>
 
   <div class="card">
-    <h3><span class="step-num">6</span>OAuth Redirect URIs (Optional Social Publishing)</h3>
-    <p>Replace <code>jhatcut.vercel.app</code> with your actual Vercel domain and paste into each developer portal:</p>
+    <h3><span class="step-num">6</span>OAuth Redirect URIs (For Social Publishing)</h3>
+    <p>Replace <code>jhatcut.vercel.app</code> with your Vercel domain and paste into each social developer portal:</p>
     <div class="code-block">
       <button class="copy-btn" onclick="copyText(this)">Copy All</button>
       <pre>YouTube:   https://jhatcut.vercel.app/social/callback?platform=youtube
@@ -428,12 +514,21 @@ X:         https://jhatcut.vercel.app/social/callback?platform=x</pre>
     </div>
   </div>
 
-  <h2>4. Verification &amp; Troubleshooting</h2>
+  <h2>4. Post-Launch Verification &amp; Troubleshooting</h2>
+  <div class="card">
+    <h3>Live Verification Checklist</h3>
+    <ol>
+      <li>Open your Vercel URL &rarr; register an account &rarr; open <code>/settings</code>.</li>
+      <li>Verify <strong>Server Engine Capabilities</strong> shows: <code>Database: connected (postgresql)</code>, <code>Object Storage: S3/R2 Ready</code>, <code>Queue / Worker: Redis Connected</code>, and <code>FFmpeg/FFprobe: Available</code>.</li>
+      <li>Open <code>/studio</code> &rarr; upload a test <code>.mp4</code> &rarr; run AI analysis &rarr; open in <code>/editor</code> &rarr; click <strong>Render Clip</strong> &rarr; download MP4.</li>
+    </ol>
+  </div>
+
   <div class="table-wrap">
     <table>
       <thead><tr><th>Issue</th><th>Cause</th><th>Exact Fix</th></tr></thead>
       <tbody>
-        <tr><td>Video won't play in browser</td><td>R2 CORS doesn't allow Vercel origin</td><td>Add <code>https://your-app.vercel.app</code> with <code>GET, HEAD</code> and <code>Range</code> header in R2 Settings</td></tr>
+        <tr><td>Video won't play in browser</td><td>R2 CORS missing your Vercel domain</td><td>Add exact <code>https://...vercel.app</code> with <code>GET, HEAD</code> and <code>Range</code> header in R2 CORS Settings</td></tr>
         <tr><td>Jobs stuck on <code>queued</code></td><td>Worker stopped or mismatched keys</td><td>Verify <code>clipforge-worker</code> runs <code>python -m app.workers.runner</code> with same <code>SECRET_KEY</code></td></tr>
         <tr><td>CORS error on login/upload</td><td><code>CORS_ORIGINS</code> missing frontend URL</td><td>Set <code>FRONTEND_URL</code> &amp; <code>CORS_ORIGINS</code> on Render Backend to Vercel URL</td></tr>
         <tr><td>Social shows <code>Config Required</code></td><td>OAuth credentials not set</td><td>Add platform ID/Secret on both Backend &amp; Worker and redeploy</td></tr>
