@@ -10,9 +10,22 @@ export interface UserProfile {
   email: string;
   full_name: string;
   role: string;
+  auth_provider?: string;
+  avatar_url?: string | null;
   is_active: boolean;
   email_verified: boolean;
   created_at: string;
+}
+
+export interface AuthOAuthProviderInfo {
+  provider: "google" | "facebook" | string;
+  display_name: string;
+  configured: boolean;
+  missing_env_keys: string[];
+  callback_path: string;
+  backend_callback_hint: string;
+  setup_url: string;
+  documentation_notes: string;
 }
 
 export interface WorkspaceSummary {

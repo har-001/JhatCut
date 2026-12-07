@@ -501,10 +501,37 @@
   </div>
 
   <div class="card">
-    <h3><span class="step-num">6</span>OAuth Redirect URIs (For Social Publishing)</h3>
-    <p>Replace <code>jhatcut.vercel.app</code> with your Vercel domain and paste into each social developer portal:</p>
+    <h3><span class="step-num">6</span>Google / Facebook User Sign-In &amp; Social OAuth Setup</h3>
+    <p><strong>A. One-Click Google &amp; Facebook Sign-In:</strong> Add these keys to <code>.env</code> (local) or Render <code>clipforge-backend</code> (cloud):</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sign-In Provider</th><th>Developer Console</th><th>Environment Variables</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Google Sign-In</strong></td>
+            <td><a class="text-link" target="_blank" href="https://console.cloud.google.com/apis/credentials">console.cloud.google.com/apis/credentials</a></td>
+            <td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> <em>(or reuses YOUTUBE_*)</em></td>
+          </tr>
+          <tr>
+            <td><strong>Facebook Login</strong></td>
+            <td><a class="text-link" target="_blank" href="https://developers.facebook.com/apps/">developers.facebook.com/apps</a></td>
+            <td><code>FACEBOOK_APP_ID</code>, <code>FACEBOOK_APP_SECRET</code> <em>(or reuses META_*)</em></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Exact Sign-In Redirect URIs</strong> (whitelist in Google Cloud &amp; Meta Facebook Login Settings):</p>
     <div class="code-block">
-      <button class="copy-btn" onclick="copyText(this)">Copy All</button>
+      <button class="copy-btn" onclick="copyText(this)">Copy Auth URIs</button>
+      <pre>Google Local:     http://127.0.0.1:3001/auth/callback?provider=google
+Facebook Local:   http://127.0.0.1:3001/auth/callback?provider=facebook
+Google Prod:      https://jhatcut.vercel.app/auth/callback?provider=google
+Facebook Prod:    https://jhatcut.vercel.app/auth/callback?provider=facebook</pre>
+    </div>
+
+    <p><strong>B. Social Publishing Redirect URIs</strong> (replace <code>jhatcut.vercel.app</code> with your live Vercel domain):</p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyText(this)">Copy Social URIs</button>
       <pre>YouTube:   https://jhatcut.vercel.app/social/callback?platform=youtube
 Instagram: https://jhatcut.vercel.app/social/callback?platform=instagram
 Facebook:  https://jhatcut.vercel.app/social/callback?platform=facebook

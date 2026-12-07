@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { StudioStageWrapper } from "@/components/three/StudioStageWrapper";
+import { LandingAuthButton, LandingHeaderAuth } from "@/components/ui/LandingAuthActions";
 import { BRAND_CONFIG } from "@/features/shared/brand";
 
 const PIPELINE_STEPS = [
@@ -96,21 +97,7 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="focus-ring rounded-lg border border-hairline bg-graphite px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              className="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-indigo-studio px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-deep"
-            >
-              Open Studio
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <LandingHeaderAuth />
         </div>
       </header>
 
@@ -133,19 +120,21 @@ export default function LandingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/register"
+              <LandingAuthButton
+                mode="register"
+                nextPath="/dashboard"
                 className="focus-ring inline-flex items-center gap-2 rounded-lg bg-indigo-studio px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-deep"
               >
                 Create Workspace
                 <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/dashboard"
+              </LandingAuthButton>
+              <LandingAuthButton
+                mode="login"
+                nextPath="/dashboard"
                 className="focus-ring inline-flex items-center gap-2 rounded-lg border border-hairline bg-graphite px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-500"
               >
                 Go to Dashboard
-              </Link>
+              </LandingAuthButton>
             </div>
 
             <div className="grid grid-cols-3 gap-3 border-t border-hairline pt-5 text-xs">
@@ -316,8 +305,9 @@ export default function LandingPage() {
                   ))}
                 </ul>
               </div>
-              <Link
-                href="/register"
+              <LandingAuthButton
+                mode="register"
+                nextPath="/dashboard"
                 className={`focus-ring mt-8 inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                   plan.featured
                     ? "bg-indigo-studio text-white hover:bg-indigo-deep"
@@ -325,7 +315,7 @@ export default function LandingPage() {
                 }`}
               >
                 Start with {plan.tier}
-              </Link>
+              </LandingAuthButton>
             </div>
           ))}
         </div>
@@ -337,15 +327,15 @@ export default function LandingPage() {
             {BRAND_CONFIG.name} ({BRAND_CONFIG.repositoryName}) • Private Media Processing & Authorized Publishing
           </p>
           <div className="flex items-center gap-5">
-            <Link href="/login" className="hover:text-white">
+            <LandingAuthButton mode="login" nextPath="/dashboard" className="hover:text-white">
               Sign In
-            </Link>
-            <Link href="/register" className="hover:text-white">
+            </LandingAuthButton>
+            <LandingAuthButton mode="register" nextPath="/studio" className="hover:text-white">
               Create Account
-            </Link>
-            <Link href="/dashboard" className="hover:text-white">
+            </LandingAuthButton>
+            <LandingAuthButton mode="login" nextPath="/dashboard" className="hover:text-white">
               Studio Dashboard
-            </Link>
+            </LandingAuthButton>
           </div>
         </div>
       </footer>

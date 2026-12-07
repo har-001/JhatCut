@@ -1,7 +1,7 @@
 """Authentication and workspace schemas."""
 
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -56,6 +56,8 @@ class UserOut(BaseModel):
     email: EmailStr
     full_name: str
     role: str
+    auth_provider: str = "email"
+    avatar_url: Optional[str] = None
     is_active: bool
     email_verified: bool
     created_at: datetime
@@ -75,3 +77,29 @@ class AuthTokenResponse(BaseModel):
 class MeResponse(BaseModel):
     user: UserOut
     workspace: WorkspaceOut
+
+
+class AuthOAuthProviderOut(BaseModel):
+    provider: str
+    display_name: str
+    configured: bool
+    missing_env_keys: List[str]
+    callback_path: str
+    backend_callback_hint: str
+    setup_url: str
+    documentation_notes: str
+
+
+class AuthOAuthAuthorizeRequest(BaseModel):
+    redirect_uri: Optional[str] = None
+
+
+class AuthOAuthAuthorizeResponse(BaseModel):
+    provider: str
+    state: str
+    authorization_url: str
+
+
+class AuthOAuthCallbackRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=2048)
+    state: str = Field(min_length=8, max_length=256)

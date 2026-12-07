@@ -276,21 +276,39 @@ Keep the generated `SECRET_KEY` and `ENCRYPTION_KEY` ready. Use the **exact same
 
 ---
 
-### Step 6: Optional AI & Social OAuth Activation
+### Step 6: Google/Facebook User Login & Social Publishing OAuth
 
+#### A. Google & Facebook User Sign-In (One-Click Auth Modal)
+Add these optional keys to local `.env` (for local preview) and Render `clipforge-backend` (for cloud):
+
+| Login Provider | Developer Console | Env Variable Names | Notes |
+| --- | --- | --- | --- |
+| Google Sign-In | [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Web OAuth 2.0 Client (`openid email profile`). Falls back to `YOUTUBE_CLIENT_ID`/`SECRET` if reused. |
+| Facebook Login | [developers.facebook.com/apps](https://developers.facebook.com/apps/) | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Add **Facebook Login** product (`email, public_profile`). Falls back to `META_APP_ID`/`SECRET` if reused. |
+
+Copy-paste these exact **Authorized Redirect URIs** into Google Cloud Console & Meta App Dashboard:
+
+```text
+Google Local:     http://127.0.0.1:3001/auth/callback?provider=google
+Facebook Local:   http://127.0.0.1:3001/auth/callback?provider=facebook
+Google Prod:      https://jhatcut.vercel.app/auth/callback?provider=google
+Facebook Prod:    https://jhatcut.vercel.app/auth/callback?provider=facebook
+```
+
+#### B. AI & Social Publishing Channels
 Add these keys in Render (`clipforge-backend` **and** `clipforge-worker`) only when activating those platforms:
 
-| Platform        | Developer Console                                                              | Env Variable Names                             |
-| --------------- | ------------------------------------------------------------------------------ | ---------------------------------------------- |
-| Google Gemini   | [aistudio.google.com/apikey](https://aistudio.google.com/apikey)               | `GEMINI_API_KEY`                               |
-| YouTube Shorts  | [console.cloud.google.com](https://console.cloud.google.com/apis/credentials)  | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`   |
-| Instagram Reels | [developers.facebook.com](https://developers.facebook.com/apps/)               | `META_APP_ID`, `META_APP_SECRET`               |
-| Facebook Pages  | [developers.facebook.com](https://developers.facebook.com/apps/)               | `META_APP_ID`, `META_APP_SECRET`               |
-| TikTok          | [developers.tiktok.com](https://developers.tiktok.com/)                        | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`    |
-| LinkedIn        | [linkedin.com/developers](https://www.linkedin.com/developers/apps)            | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
-| X (Twitter)     | [developer.x.com](https://developer.x.com/en/portal/dashboard)                 | `X_CLIENT_ID`, `X_CLIENT_SECRET`               |
+| Platform | Developer Console | Env Variable Names |
+| --- | --- | --- |
+| Google Gemini | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `GEMINI_API_KEY` |
+| YouTube Shorts | [console.cloud.google.com](https://console.cloud.google.com/apis/credentials) | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` |
+| Instagram Reels | [developers.facebook.com](https://developers.facebook.com/apps/) | `META_APP_ID`, `META_APP_SECRET` |
+| Facebook Pages | [developers.facebook.com](https://developers.facebook.com/apps/) | `META_APP_ID`, `META_APP_SECRET` |
+| TikTok | [developers.tiktok.com](https://developers.tiktok.com/) | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` |
+| LinkedIn | [linkedin.com/developers](https://www.linkedin.com/developers/apps) | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
+| X (Twitter) | [developer.x.com](https://developer.x.com/en/portal/dashboard) | `X_CLIENT_ID`, `X_CLIENT_SECRET` |
 
-#### Exact OAuth Redirect URIs (Copy-Paste Into Developer Consoles)
+#### C. Social Publishing Redirect URIs (Copy-Paste Into Developer Consoles)
 Replace `jhatcut.vercel.app` with your actual Vercel domain:
 
 ```text

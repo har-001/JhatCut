@@ -75,6 +75,12 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
 
+    # Official Social Login (Google / Facebook user sign-in)
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    FACEBOOK_APP_ID: str = ""
+    FACEBOOK_APP_SECRET: str = ""
+
     # Official Social OAuth Credentials
     YOUTUBE_CLIENT_ID: str = ""
     YOUTUBE_CLIENT_SECRET: str = ""
@@ -90,12 +96,15 @@ class Settings(BaseSettings):
     @field_validator("DATABASE_URL")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
-        """Normalize managed cloud Postgres URIs (postgres:// or postgresql://) to psycopg2."""
+        """Normalize managed cloud Postgres URIs and repo-relative SQLite paths."""
         val = (value or "").strip()
         if val.startswith("postgres://"):
             return "postgresql+psycopg2://" + val[len("postgres://") :]
         if val.startswith("postgresql://") and "+psycopg" not in val and "+asyncpg" not in val:
             return "postgresql+psycopg2://" + val[len("postgresql://") :]
+        if val.startswith("sqlite:///./"):
+            rel = val[len("sqlite:///./") :]
+            return f"sqlite:///{(REPO_ROOT / rel).as_posix()}"
         return val
 
     @field_validator("CORS_ORIGINS", mode="before")
@@ -155,6 +164,22 @@ class Settings(BaseSettings):
     @property
     def url_import_max_bytes(self) -> int:
         return self.URL_IMPORT_MAX_MB * 1024 * 1024
+
+    @property
+    def effective_google_client_id(self) -> str:
+        return self.GOOGLE_CLIENT_ID.strip() or self.YOUTUBE_CLIENT_ID.strip()
+
+    @property
+    def effective_google_client_secret(self) -> str:
+        return self.GOOGLE_CLIENT_SECRET.strip() or self.YOUTUBE_CLIENT_SECRET.strip()
+
+    @property
+    def effective_facebook_app_id(self) -> str:
+        return self.FACEBOOK_APP_ID.strip() or self.META_APP_ID.strip()
+
+    @property
+    def effective_facebook_app_secret(self) -> str:
+        return self.FACEBOOK_APP_SECRET.strip() or self.META_APP_SECRET.strip()
 
 
 @lru_cache

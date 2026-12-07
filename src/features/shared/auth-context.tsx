@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { AuthDialog, AuthMode } from "@/components/ui/AuthDialog";
 import {
   apiRequest,
   AuthResponse,
@@ -17,6 +18,7 @@ interface AuthContextValue {
   workspace: WorkspaceSummary | null;
   loading: boolean;
   refreshMe: () => Promise<void>;
+  establishSession: (data: AuthResponse) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: {
     email: string;
@@ -25,6 +27,8 @@ interface AuthContextValue {
     workspace_name?: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
+  openAuthModal: (mode?: AuthMode, nextPath?: string) => void;
+  closeAuthModal: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -33,6 +37,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [modalMode, setModalMode] = useState<AuthMode | null>(null);
+  const [modalNextPath, setModalNextPath] = useState<string>("/dashboard");
+
+  const establishSession = useCallback((data: AuthResponse) => {
+    saveTokens(data.access_token, data.refresh_token);
+    setUser(data.user);
+    setWorkspace(data.workspace);
+    setLoading(false);
+  }, []);
 
   const refreshMe = useCallback(async () => {
     const token = getStoredAccessToken();
@@ -60,15 +73,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshMe();
   }, [refreshMe]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const data = await apiRequest<AuthResponse>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    });
-    saveTokens(data.access_token, data.refresh_token);
-    setUser(data.user);
-    setWorkspace(data.workspace);
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const data = await apiRequest<AuthResponse>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      establishSession(data);
+    },
+    [establishSession]
+  );
 
   const register = useCallback(
     async (payload: {
@@ -81,11 +95,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      saveTokens(data.access_token, data.refresh_token);
-      setUser(data.user);
-      setWorkspace(data.workspace);
+      establishSession(data);
     },
-    []
+    [establishSession]
   );
 
   const logout = useCallback(async () => {
@@ -104,9 +116,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const openAuthModal = useCallback((mode: AuthMode = "login", nextPath = "/dashboard") => {
+    setModalNextPath(nextPath);
+    setModalMode(mode);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setModalMode(null);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, workspace, loading, refreshMe, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        workspace,
+        loading,
+        refreshMe,
+        establishSession,
+        login,
+        register,
+        logout,
+        openAuthModal,
+        closeAuthModal,
+      }}
+    >
       {children}
+      {modalMode !== null && (
+        <AuthDialog
+          mode={modalMode}
+          onModeChange={setModalMode}
+          onClose={closeAuthModal}
+          nextPath={modalNextPath}
+        />
+      )}
     </AuthContext.Provider>
   );
 }
