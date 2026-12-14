@@ -20,12 +20,21 @@ def create_db_engine(database_url: str | None = None) -> Engine:
     url = database_url or settings.DATABASE_URL
     is_sqlite = url.startswith("sqlite")
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(
-        url,
-        connect_args=connect_args,
-        pool_pre_ping=not is_sqlite,
-        future=True,
-    )
+    engine_kwargs = {
+        "connect_args": connect_args,
+        "pool_pre_ping": not is_sqlite,
+        "future": True,
+    }
+    if not is_sqlite:
+        # Keep pool small enough for Supabase Free Session Pooler / Render Free limits
+        engine_kwargs.update(
+            {
+                "pool_size": 5,
+                "max_overflow": 5,
+                "pool_recycle": 300,
+            }
+        )
+    engine = create_engine(url, **engine_kwargs)
     if is_sqlite:
         @event.listens_for(engine, "connect")
         def _set_sqlite_pragmas(dbapi_connection, _connection_record):

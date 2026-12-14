@@ -245,6 +245,13 @@ def transcribe_audio_file(
         except Exception as exc:
             return _acoustic_interval_fallback(wav_path, language_hint, str(exc)[:160])
 
+    # In auto mode, prefer lightweight cloud Gemini when key is configured to save RAM on free hosts
+    if provider == "auto" and settings.GEMINI_API_KEY and settings.ENVIRONMENT != "test":
+        try:
+            return _transcribe_with_gemini(wav_path, language_hint, settings.GEMINI_API_KEY)
+        except Exception:
+            pass
+
     if provider in ("auto", "faster_whisper"):
         try:
             if settings.ENVIRONMENT == "test":

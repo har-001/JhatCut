@@ -71,6 +71,18 @@ def test_cloud_postgres_url_and_cors_normalization():
     )
     assert s2.DATABASE_URL == "postgresql+psycopg2://user:pass@neon.tech/neondb?sslmode=require"
 
+    # Supabase Session Pooler automatically receives psycopg2 driver + sslmode=require
+    s3 = Settings(
+        ENVIRONMENT="production",
+        SECRET_KEY="b" * 40,
+        DATABASE_URL="postgresql://postgres.projref:pass@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+    )
+    assert (
+        s3.DATABASE_URL
+        == "postgresql+psycopg2://postgres.projref:pass@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
+    )
+    assert s3.WORKER_MAX_CONCURRENCY >= 1
+
 
 def test_s3_storage_lifecycle_and_presigned_urls(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("STORAGE_BACKEND", "s3")

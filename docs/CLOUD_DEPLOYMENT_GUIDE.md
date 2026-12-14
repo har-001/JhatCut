@@ -1,292 +1,202 @@
-# ClipForge AI (`JhatCut`) — Cloud Deployment Plan & Step-by-Step Guide
+# ClipForge AI (`JhatCut`) — Free Cloud Deployment Plan & Step-by-Step Guide
 
-> **Tip:** Press `Ctrl+Shift+V` in your editor for rendered Markdown + Mermaid diagrams, or open [cloud-deployment-guide.html](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/docs/cloud-deployment-guide.html) in your browser for visual SVG diagrams, clean tables, and 1-click **Copy** buttons.
+> **Stack Selected:** **Vercel (Frontend)** + **Render Free (Backend + Embedded Worker)** + **Supabase (PostgreSQL 16)** + **Cloudflare R2 (Private Video Vault)** + **Google Gemini Free Tier (Hinglish AI)**  
+> **Tip:** Open [cloud-deployment-guide.html](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/docs/cloud-deployment-guide.html) in a browser for interactive **Copy** buttons and SVG diagrams, or share [ClipForge_Cloud_Deployment_Guide.pdf](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/docs/ClipForge_Cloud_Deployment_Guide.pdf).
 
 ---
 
 ## 1. Quick Links Directory
 
-### A. Cloud Infrastructure Portals
+### A. Primary Free Cloud Portals
 
-| Service             | Purpose                                          | Open Portal                                                                |
-| ------------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| GitHub Repository   | Source code (`main` branch)                      | [github.com/har-001/JhatCut](https://github.com/har-001/JhatCut)           |
-| Vercel              | Deploy Next.js Frontend                          | [vercel.com/new](https://vercel.com/new)                                   |
-| Render Blueprints   | Deploy API + Worker + Postgres + Redis (1-click) | [dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) |
-| Render Dashboard    | Manage deployed services and env variables       | [dashboard.render.com](https://dashboard.render.com)                       |
-| Cloudflare R2       | Private video storage bucket & S3 API keys       | [dash.cloudflare.com](https://dash.cloudflare.com)                         |
-| Neon *(Alt DB)*     | Free serverless PostgreSQL 16                    | [console.neon.tech](https://console.neon.tech)                             |
-| Supabase *(Alt DB)* | Managed PostgreSQL 16                            | [supabase.com/dashboard](https://supabase.com/dashboard)                   |
-| Upstash *(Alt)*     | Free serverless Redis queue                      | [console.upstash.com](https://console.upstash.com)                         |
-| Railway *(Alt)*     | Alternative Docker + Postgres + Redis hosting    | [railway.app/new](https://railway.app/new)                                 |
+| Layer | Service | Why Chosen | Open Portal |
+| --- | --- | --- | --- |
+| Source Repo | GitHub (`har-001/JhatCut`) | Auto-deploy on `main` | [github.com/har-001/JhatCut](https://github.com/har-001/JhatCut) |
+| Frontend | Vercel (Hobby Free) | Fastest Next.js 15 edge CDN ($0/mo) | [vercel.com/new](https://vercel.com/new) |
+| Backend + AI/FFmpeg | Render Blueprint (`render.yaml`) | Free Web Docker container ($0/mo, no card) | [dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) |
+| Faster Free Alt Backend | Hugging Face Spaces (Docker) | **16 GB RAM, 2 vCPU, No Card** (32x Render Free RAM) | [huggingface.co/new-space](https://huggingface.co/new-space) |
+| PostgreSQL DB | Supabase Free | **500 MB DB, never expires in 30d**, free IPv4 Session Pooler | [supabase.com/dashboard](https://supabase.com/dashboard) |
+| Video Vault (Storage) | Cloudflare R2 | **10 GB forever free + $0 egress fees** (beats AWS S3) | [dash.cloudflare.com](https://dash.cloudflare.com) |
+| Keep-Alive Ping *(Opt)* | UptimeRobot Free | Pings `/api/v1/health` every 5m to prevent sleep | [uptimerobot.com](https://uptimerobot.com) |
+| Free AI Keys *(Opt)* | Google AI Studio (`GEMINI_API_KEY`) | Saves RAM on Render Free + fast Hinglish ASR | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
 
-### B. Optional AI & Social Developer Portals
+### B. Speed & Free-Tier Honest Comparison (Why This Combination Wins)
 
-| Platform         | Purpose                            | Open Console                                                                  |
-| ---------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| Google AI Studio | Gemini API key (Hinglish ASR / NL) | [aistudio.google.com/apikey](https://aistudio.google.com/apikey)              |
-| OpenAI Platform  | Optional Whisper / GPT API key     | [platform.openai.com/api-keys](https://platform.openai.com/api-keys)          |
-| Google Cloud     | YouTube Data API v3 + OAuth Client | [console.cloud.google.com](https://console.cloud.google.com/apis/credentials) |
-| Meta Developers  | Instagram Reels & Facebook Pages   | [developers.facebook.com](https://developers.facebook.com/apps/)              |
-| TikTok Dev       | Content Posting API v2             | [developers.tiktok.com](https://developers.tiktok.com/)                       |
-| LinkedIn Dev     | Share on LinkedIn OAuth            | [linkedin.com/developers](https://www.linkedin.com/developers/apps)           |
-| X Developer      | X OAuth 2.0 & Media Portal         | [developer.x.com](https://developer.x.com/en/portal/dashboard)                |
+| Layer | Recommended Free Setup | Alternative Tested | Why Recommended / Free Caveat |
+| --- | --- | --- | --- |
+| **Frontend** | **Vercel Free Hobby** | Cloudflare Pages / Docker | Best native support for Next.js 15 App Router SSR & `/api/v1` proxy |
+| **Database** | **Supabase Free (500 MB)** | Render Postgres Free | Render Postgres Free deletes DB after 30 days; Supabase lasts indefinitely (pauses only after 7d idle; use **Session Pooler `:5432`** for IPv4!) |
+| **Storage** | **Cloudflare R2 (10 GB)** | AWS S3 / Supabase S3 | **Cloudflare R2 beats AWS S3:** 10 GB **Forever Free + $0 egress bandwidth**, whereas AWS S3 Free is 5 GB for 12 months only + paid egress! *(No card? Use Supabase Storage S3: 1 GB free)* |
+| **Backend** | **Render Free Web** (`512 MB`) | Hugging Face Spaces / Koyeb | Render Free works with $0 & no card via `render.yaml` (`WORKER_INLINE_FALLBACK=true`), but sleeps after 15m idle (~60s wake) & has 512 MB RAM. **Want 32x RAM + faster FFmpeg/Whisper for $0?** Deploy `backend/Dockerfile` on **Hugging Face Spaces Docker Free (16 GB RAM, 2 vCPU, no card)**! |
+| **AI ASR** | **Gemini Free (`GEMINI_API_KEY`)** | Local `faster-whisper` | Gemini runs Hinglish/Hindi ASR in the cloud with ~0 MB local RAM so Render Free (`512 MB`) won't OOM-crash. |
 
-### C. Key Repository Files
-
-| File                                                                                                                        | Role                                              |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [render.yaml](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/render.yaml)                         | Render multi-service Blueprint                    |
-| [backend/Dockerfile](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/backend/Dockerfile)           | FastAPI + FFmpeg + OpenCV + Whisper image         |
-| [Dockerfile.frontend](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/Dockerfile.frontend)         | Self-hosted Next.js container image               |
-| [docker-compose.yml](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/docker-compose.yml)           | Local / VPS Docker Compose stack                  |
-| [.env.example](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/.env.example)                       | Environment variable template                     |
-| [generate_secrets.py](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/scripts/generate_secrets.py) | Secret key generator script                       |
+> **Important Serverless Rule:** Never run FastAPI or FFmpeg inside Vercel Serverless Functions (no `ffmpeg` binary and strict request limits). Put **only Next.js on Vercel**, and put **FastAPI + FFmpeg + AI on Render Free (or Hugging Face Docker)**.
 
 ---
 
 ## 2. Cloud Architecture & Flow Diagrams
 
-### A. System Topology
+### A. Free-Tier Production Topology (Vercel + Render Free + Supabase + Cloudflare R2)
 
 ```mermaid
 flowchart TB
     User["Creator Browser"]
 
-    subgraph WebLayer["Frontend Hosting (Vercel)"]
+    subgraph WebLayer["Frontend (Vercel Free)"]
         NextApp["Next.js 15 App + 3D Studio"]
     end
 
-    subgraph ComputeLayer["Backend & Worker (Render / Railway)"]
-        FastAPI["FastAPI Web API"]
-        Worker["FFmpeg + Whisper + OpenCV Worker"]
+    subgraph ComputeLayer["Backend + Embedded Worker (Render Free / HF Docker)"]
+        FastAPI["FastAPI Web API + Auth + Presign"]
+        Worker["In-Process Async Pool (FFmpeg + OpenCV + Scheduler)"]
     end
 
-    subgraph DataLayer["Managed Cloud Data & Storage"]
-        PG["PostgreSQL 16 Database"]
-        Redis["Redis Job Queue"]
-        R2["Cloudflare R2 Private Bucket"]
+    subgraph DataLayer["Managed Data & Storage (Free Tiers)"]
+        Supa["Supabase PostgreSQL 16 (IPv4 Session Pooler :5432)"]
+        R2["Cloudflare R2 Private Bucket (10 GB Free + $0 Egress)"]
     end
 
-    subgraph ExternalAPIs["External APIs (Optional)"]
-        AI["Gemini / OpenAI"]
-        Social["YouTube / Meta / TikTok / LinkedIn / X"]
+    subgraph ExternalAPIs["Free Cloud AI & OAuth"]
+        AI["Google Gemini Free API (Hinglish ASR / EDL)"]
+        AuthSocial["Google / Facebook Sign-In & Social Publish"]
     end
 
     User -->|"1. Open Web UI"| NextApp
-    User -->|"2. API + 2MB Upload Chunks"| FastAPI
-    User <-->|"3. Presigned HTTPS Video Streams"| R2
+    User -->|"2. Direct API + 2MB Chunks"| FastAPI
+    User <-->|"3. Direct Presigned HTTPS Video Streams"| R2
 
-    FastAPI -->|"Read / Write State"| PG
-    FastAPI -->|"RPUSH Job ID"| Redis
+    FastAPI -->|"Pool Read/Write (:5432 SSL)"| Supa
     FastAPI -->|"Upload & Presign"| R2
-
-    Redis -->|"BLPOP Wakeup"| Worker
-    PG <-->|"Update Progress & Clips"| Worker
+    FastAPI -->|"Dispatch 1-Worker Thread"| Worker
     Worker <-->|"Pull Source / Push Rendered MP4"| R2
-    Worker -->|"Transcribe / Refine"| AI
-    Worker -->|"Publish Shorts"| Social
-```
-
-### B. Setup Order (7 Steps)
-
-```mermaid
-flowchart LR
-    S1["1. Generate Keys"] --> S2["2. Setup R2 Storage"]
-    S2 --> S3["3. Deploy Render Blueprint"]
-    S3 --> S4["4. Deploy Vercel App"]
-    S4 --> S5["5. Link CORS & URLs"]
-    S5 --> S6["6. Verify Settings Page"]
-    S6 --> S7["7. Add AI / OAuth Keys"]
-```
-
-### C. Cloud Video Upload & Render Flow
-
-```mermaid
-sequenceDiagram
-    participant B as Browser
-    participant A as FastAPI API
-    participant R as Cloudflare R2
-    participant W as Redis + Worker
-    participant D as PostgreSQL
-
-    B->>A: Start Upload Session
-    A->>D: Create UploadSession
-    loop 2MB Chunks
-        B->>A: Send Byte Chunk
-    end
-    B->>A: Complete Upload
-    A->>R: Upload Original Video
-    A->>D: Save Job (queued)
-    A->>W: Push Job ID
-    W->>R: Download Temp Copy
-    W->>W: Probe + Thumbnail + AI + Render
-    W->>R: Upload Thumbnail & MP4
-    W->>D: Mark Job Succeeded
-    B->>A: Fetch Clip / Media
-    A-->>B: Presigned R2 HTTPS URL
+    Worker <-->|"Update Job Progress & Clips"| Supa
+    Worker -->|"Low-RAM Cloud ASR"| AI
+    FastAPI -->|"OAuth 2.0"| AuthSocial
 ```
 
 ---
 
-## 3. Cloud Stack & Pricing Plan
+## 3. Environment Variables Reference
 
-| Layer          | Primary Choice    | Alternative        | Free / Starter Tier                | Why Recommended                          |
-| -------------- | ----------------- | ------------------ | ---------------------------------- | ---------------------------------------- |
-| Frontend       | Vercel Hobby      | Docker VPS         | Free                               | Fast CDN for Next.js 15 + 3D assets      |
-| Backend API    | Render Web        | Railway            | Paid starter (~512MB-1GB RAM)      | Runs FastAPI + `ffprobe` without timeout |
-| FFmpeg Worker  | Render Worker     | Railway Worker     | Paid starter (~1-2GB RAM)          | Handles Whisper + FFmpeg rendering       |
-| Database       | Render Postgres   | Neon / Supabase    | Neon: 0.5 GB Free                  | Managed PostgreSQL 16 + Alembic          |
-| Job Queue      | Render Redis      | Upstash Redis      | Upstash: 10,000 cmds/day Free      | Instant background worker dispatch       |
-| Video Storage  | Cloudflare R2     | AWS S3             | 10 GB Free + Zero egress fees      | Unlimited bandwidth + HTTPS signed URLs  |
+### A. Render `clipforge-backend` (Free Blueprint `render.yaml`)
 
-> **Rule:** Never run FastAPI or FFmpeg on Vercel Serverless Functions (no `ffmpeg` binary, short timeouts). Put **only Next.js on Vercel**, and put **FastAPI + Worker on Render or Railway**.
+| Key | Value to Enter | Where to Get It |
+| --- | --- | --- |
+| `ENVIRONMENT` | `production` | Auto-set by `render.yaml` |
+| `WORKER_INLINE_FALLBACK` | `true` | Auto-set (`render.yaml`) — runs async jobs inside Web Service |
+| `WORKER_MAX_CONCURRENCY` | `1` | Auto-set (`render.yaml`) — protects Render Free `512 MB` RAM |
+| `STORAGE_BACKEND` | `s3` | Auto-set by `render.yaml` |
+| `S3_REGION` | `auto` | Auto-set for Cloudflare R2 |
+| `SECRET_KEY` | *(Auto-generated by Render)* | `generateValue: true` in `render.yaml` |
+| `ENCRYPTION_KEY` | *(Paste from Step 1)* | Run `scripts/generate_secrets.py` |
+| `DATABASE_URL` | `postgresql://postgres.<REF>:<PASS>@aws-0-<REGION>.pooler.supabase.com:5432/postgres?sslmode=require` | **Supabase** -> Connect -> **Session Pooler (port 5432)** |
+| `S3_ENDPOINT_URL` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` | **Cloudflare R2** Overview *(or Supabase Storage S3 URL)* |
+| `S3_BUCKET` | `clipforge-private-vault` | Cloudflare R2 / Supabase Bucket Name |
+| `S3_ACCESS_KEY` | *(R2 Access Key ID)* | Cloudflare R2 -> Manage R2 API Tokens |
+| `S3_SECRET_KEY` | *(R2 Secret Access Key)* | Cloudflare R2 -> Manage R2 API Tokens |
+| `GEMINI_API_KEY` | *(Recommended Free API key)* | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| `FRONTEND_URL` | `https://<your-app>.vercel.app` | Update right after Step 5 Vercel deploy |
+| `CORS_ORIGINS` | `https://<your-app>.vercel.app` | Exact Vercel URL (comma-separated if custom domain) |
+| `BACKEND_URL` | `https://<your-backend>.onrender.com` | Your live Render URL |
 
----
+### B. Vercel Frontend Project
 
-## 4. Environment Variables Reference (By Service)
-
-### A. Render `clipforge-backend` & `clipforge-worker` (Set on BOTH)
-
-| Key                      | Value to Enter                                  | Where to Get It                                                  |
-| ------------------------ | ----------------------------------------------- | ---------------------------------------------------------------- |
-| `ENVIRONMENT`            | `production`                                    | Fixed text                                                       |
-| `STORAGE_BACKEND`        | `s3`                                            | Fixed text                                                       |
-| `WORKER_INLINE_FALLBACK` | `false`                                         | Fixed text (uses dedicated worker)                               |
-| `SECRET_KEY`             | *(Paste from Step 1 script)*                    | Run `scripts/generate_secrets.py`                                |
-| `ENCRYPTION_KEY`         | *(Paste from Step 1 script)*                    | Run `scripts/generate_secrets.py`                                |
-| `DATABASE_URL`           | *(Auto-linked by Render, or Neon URI)*          | [dashboard.render.com](https://dashboard.render.com)             |
-| `REDIS_URL`              | *(Auto-linked by Render, or Upstash URI)*       | [console.upstash.com](https://console.upstash.com)               |
-| `S3_ENDPOINT_URL`        | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` | [dash.cloudflare.com](https://dash.cloudflare.com)               |
-| `S3_BUCKET`              | `clipforge-private-vault`                       | Your Cloudflare R2 bucket name                                   |
-| `S3_ACCESS_KEY`          | *(Paste R2 Access Key ID)*                      | Cloudflare R2 -> Manage R2 API Tokens                            |
-| `S3_SECRET_KEY`          | *(Paste R2 Secret Access Key)*                  | Cloudflare R2 -> Manage R2 API Tokens                            |
-| `S3_REGION`              | `auto`                                          | Fixed text for Cloudflare R2                                     |
-| `GEMINI_API_KEY`         | *(Optional)*                                    | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-
-### B. Render `clipforge-backend` Only (Add After Step 4)
-
-| Key            | Value to Enter                                | Notes                               |
-| -------------- | --------------------------------------------- | ----------------------------------- |
-| `FRONTEND_URL` | `https://<your-app>.vercel.app`               | Exact Vercel URL (no trailing `/`)  |
-| `CORS_ORIGINS` | `https://<your-app>.vercel.app`               | Comma-separated if custom domain    |
-| `BACKEND_URL`  | `https://<your-backend>.onrender.com`         | Your Render Web Service URL         |
-
-### C. Vercel Frontend Project
-
-| Key                    | Value to Enter                                   | Notes                                          |
-| ---------------------- | ------------------------------------------------ | ---------------------------------------------- |
-| `BACKEND_INTERNAL_URL` | `https://<your-backend>.onrender.com`            | Used by Next.js server proxy (no trailing `/`) |
-| `NEXT_PUBLIC_API_URL`  | `https://<your-backend>.onrender.com/api/v1`     | Direct browser calls (avoids 4.5MB limit)      |
-| `NEXT_PUBLIC_APP_NAME` | `ClipForge AI`                                   | Or change to `JhatCut`                         |
+| Key | Value to Enter | Notes |
+| --- | --- | --- |
+| `BACKEND_INTERNAL_URL` | `https://<your-backend>.onrender.com` | Used by `/api/v1/*` Next.js proxy (no trailing `/`) |
+| `NEXT_PUBLIC_API_URL` | `https://<your-backend>.onrender.com/api/v1` | Direct browser-to-Render uploads (avoids Vercel 4.5 MB cap) |
+| `NEXT_PUBLIC_APP_NAME` | `ClipForge AI` | Display name (or `JhatCut`) |
 
 ---
 
-## 5. Step-by-Step Copy-Paste Setup
+## 4. Step-by-Step Copy-Paste Setup Guide
 
-### Step 1: Generate Security Keys on Your PC
+### Step 1: Generate Encryption Key Locally
 
-Open PowerShell in `C:\Users\harsh_2pgm3oe\OneDrive\Documents\Coding\Project\JhatCut` and run:
+Run in PowerShell inside `C:\Users\harsh_2pgm3oe\OneDrive\Documents\Coding\Project\JhatCut`:
 
 ```powershell
 .\backend\.venv\Scripts\python.exe scripts\generate_secrets.py
 ```
 
-Keep the generated `SECRET_KEY` and `ENCRYPTION_KEY` ready. Use the **exact same values** in both Backend and Worker.
+Copy the printed `ENCRYPTION_KEY` (Render auto-generates `SECRET_KEY` for you).
 
 ---
 
-### Step 2: Create Private Video Vault on Cloudflare R2
+### Step 2: Create Free PostgreSQL Database on Supabase (IPv4 Pooler)
 
-1. Open [dash.cloudflare.com](https://dash.cloudflare.com) -> left sidebar **R2 Object Storage** -> **Create bucket**.
-2. Enter:
-   - **Bucket name:** `clipforge-private-vault`
-   - **Public Access:** Keep **OFF**
-3. Open bucket **Settings** -> **CORS Policy** -> click **Add CORS policy** and paste:
+1. Open [supabase.com/dashboard](https://supabase.com/dashboard) -> **New project** -> choose the region closest to you (e.g. Mumbai `ap-south-1` or Singapore `ap-southeast-1`) -> set a strong DB password and save it.
+2. Wait ~2 minutes for provisioning, then click the top **Connect** button.
+3. Under **Connection String**:
+   - Switch **Method** to **Session Pooler** (port **`5432`**, NOT Direct IPv6 host and NOT `:6543`!).
+   - Copy the URI — it looks like:
+     ```text
+     postgresql://postgres.<PROJECT_REF>:<YOUR-PASSWORD>@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+     ```
+   - *(Why Session Pooler? Supabase Free direct host `db.*.supabase.co` is IPv6-only and unreachable from Render Free IPv4 containers. ClipForge's `config.py` also auto-adds `?sslmode=require` and `+psycopg2` automatically!)*
+
+---
+
+### Step 3: Create Free Video Vault on Cloudflare R2 (`10 GB + $0 Egress`)
+
+1. Open [dash.cloudflare.com](https://dash.cloudflare.com) -> **R2 Object Storage** -> **Create bucket** -> Name: `clipforge-private-vault` (**Public Access OFF**).
+2. Bucket **Settings** -> **CORS Policy** -> **Add CORS policy** and paste:
 
 ```json
 [
   {
     "AllowedOrigins": [
-      "http://localhost:3000",
+      "http://localhost:3001",
       "https://your-app.vercel.app"
     ],
-    "AllowedMethods": [
-      "GET",
-      "HEAD"
-    ],
-    "AllowedHeaders": [
-      "Range",
-      "Content-Type"
-    ],
-    "ExposeHeaders": [
-      "Content-Range",
-      "Content-Length",
-      "Accept-Ranges"
-    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["Range", "Content-Type"],
+    "ExposeHeaders": ["Content-Range", "Content-Length", "Accept-Ranges"],
     "MaxAgeSeconds": 3600
   }
 ]
 ```
 
-4. Go back to **R2 Overview** -> **Manage R2 API Tokens** -> **Create API Token**:
-   - **Token name:** `clipforge-prod-rw`
-   - **Permissions:** `Object Read & Write`
-   - **Specify bucket:** `clipforge-private-vault`
-5. Save `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `S3_ENDPOINT_URL` (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
+3. Go to **R2 Overview** -> **Manage R2 API Tokens** -> **Create API Token** (`Object Read & Write`, scoped to `clipforge-private-vault`).
+4. Copy `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `S3_ENDPOINT_URL` (`https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
+5. **No card for R2 right now?** You can temporarily use **Supabase Storage S3** (`1 GB Free`, no card): in Supabase Project Settings -> **Storage** -> **S3 Access Keys**, create a private bucket `clipforge-private-vault` and use endpoint `https://<PROJECT_REF>.supabase.co/storage/v1/s3` + `S3_REGION=<region>`. Our `storage.py` automatically uses path-style addressing for both!
 
 ---
 
-### Step 3: Deploy Backend + Worker + Postgres + Redis on Render
+### Step 4: Deploy Free Backend on Render (`render.yaml`) *(or Fast 16 GB Free Alt on Hugging Face)*
 
-1. Open [dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) -> click **New Blueprint Instance**.
-2. Select GitHub repository **`har-001/JhatCut`** (`main` branch).
-3. Render reads [render.yaml](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/render.yaml) and builds:
-   - `clipforge-db` (PostgreSQL)
-   - `clipforge-redis` (Redis)
-   - `clipforge-backend` (Web API)
-   - `clipforge-worker` (Background FFmpeg + AI Worker)
-4. Fill all environment keys from **Section 4A** on **both** `clipforge-backend` and `clipforge-worker`.
-5. Wait until `clipforge-backend` is **Live**, copy its URL (e.g. `https://clipforge-backend.onrender.com`), and open:
-   `https://clipforge-backend.onrender.com/api/v1/health`
+1. First get a free `GEMINI_API_KEY` at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) so transcription & highlights use almost 0 RAM on Render Free.
+2. Open [dashboard.render.com/blueprints](https://dashboard.render.com/blueprints) -> **New Blueprint Instance** -> pick **`har-001/JhatCut`** (`main` branch).
+3. Render reads the updated free-tier [render.yaml](file:///c:/Users/harsh_2pgm3oe/OneDrive/Documents/Coding/Project/JhatCut/render.yaml) (`plan: free` Web Service + embedded async worker — **$0/mo**!).
+4. Paste: `ENCRYPTION_KEY`, `DATABASE_URL` (Supabase Session Pooler URI from Step 2), `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `GEMINI_API_KEY`, and temporary `FRONTEND_URL=https://placeholder.vercel.app`, `CORS_ORIGINS=https://placeholder.vercel.app`.
+5. Wait for build + live deploy -> copy your Render URL (e.g. `https://clipforge-backend.onrender.com`) and verify `/api/v1/health`.
 
-#### Alternative: Neon + Upstash + Railway
-- **Neon DB:** Create project at [console.neon.tech](https://console.neon.tech) -> copy `DATABASE_URL`.
-- **Upstash Redis:** Create DB at [console.upstash.com](https://console.upstash.com) -> copy `REDIS_URL`.
-- **Railway Compute:** Open [railway.app/new](https://railway.app/new) -> deploy `har-001/JhatCut` twice using `backend/Dockerfile` (Service 1 = default command, Service 2 = `python -m app.workers.runner`), attach env vars from Section 4A.
+> **Want MUCH faster free video rendering without 15m sleep/512 MB limits?**  
+> On [huggingface.co/new-space](https://huggingface.co/new-space), create a **Free Docker Space** (**16 GB RAM, 2 vCPU, No Credit Card**) linked to `har-001/JhatCut` pointing to `backend/Dockerfile` (`WORKER_MAX_CONCURRENCY=2`), using the exact same Supabase `DATABASE_URL` and Cloudflare R2 `S3_*` variables!
 
 ---
 
-### Step 4: Deploy Frontend on Vercel
+### Step 5: Deploy Next.js Frontend on Vercel
 
-1. Open [vercel.com/new](https://vercel.com/new) -> import **`har-001/JhatCut`**.
-2. Keep **Framework Preset** = `Next.js` and **Root Directory** = `./`.
-3. Add the 3 variables from **Section 4C** (`BACKEND_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_NAME`).
-4. Click **Deploy** and copy your live Vercel URL (e.g. `https://jhatcut.vercel.app`).
+1. Open [vercel.com/new](https://vercel.com/new) -> import **`har-001/JhatCut`** (`Root Directory: ./`, Framework: `Next.js`).
+2. Add the 3 Environment Variables:
+   - `BACKEND_INTERNAL_URL` = `https://clipforge-backend.onrender.com`
+   - `NEXT_PUBLIC_API_URL` = `https://clipforge-backend.onrender.com/api/v1`
+   - `NEXT_PUBLIC_APP_NAME` = `ClipForge AI`
+3. Click **Deploy** and copy your live Vercel URL (e.g. `https://jhatcut.vercel.app`).
 
 ---
 
-### Step 5: Connect Vercel URL to Render & R2 CORS
+### Step 6: Wire Live Domains, Keep-Alive Ping & Google/Facebook Login
 
-1. In [dashboard.render.com](https://dashboard.render.com) -> `clipforge-backend` -> **Environment**, update:
+1. **Render `clipforge-backend` -> Environment**, update to your real URLs and Save & Deploy:
    - `FRONTEND_URL` = `https://jhatcut.vercel.app`
    - `CORS_ORIGINS` = `https://jhatcut.vercel.app`
    - `BACKEND_URL` = `https://clipforge-backend.onrender.com`
-2. In [dash.cloudflare.com](https://dash.cloudflare.com) -> R2 bucket **Settings** -> **CORS Policy**, replace `https://your-app.vercel.app` with your real `https://jhatcut.vercel.app` URL and save.
-
----
-
-### Step 6: Google/Facebook User Login & Social Publishing OAuth
-
-#### A. Google & Facebook User Sign-In (One-Click Auth Modal)
-Add these optional keys to local `.env` (for local preview) and Render `clipforge-backend` (for cloud):
-
-| Login Provider | Developer Console | Env Variable Names | Notes |
-| --- | --- | --- | --- |
-| Google Sign-In | [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Web OAuth 2.0 Client (`openid email profile`). Falls back to `YOUTUBE_CLIENT_ID`/`SECRET` if reused. |
-| Facebook Login | [developers.facebook.com/apps](https://developers.facebook.com/apps/) | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Add **Facebook Login** product (`email, public_profile`). Falls back to `META_APP_ID`/`SECRET` if reused. |
-
-Copy-paste these exact **Authorized Redirect URIs** into Google Cloud Console & Meta App Dashboard:
+2. **Cloudflare R2 -> `clipforge-private-vault` -> CORS Policy**, replace `https://your-app.vercel.app` with your real `https://jhatcut.vercel.app`.
+3. **Optional Free Speed Boost (Avoid 60s Render Cold Wake):** At [uptimerobot.com](https://uptimerobot.com), create a free 5-minute HTTP monitor on `https://clipforge-backend.onrender.com/api/v1/health` so Render stays warm and Supabase stays active.
+4. **Google & Facebook Sign-In Env Keys + Redirect URIs:**
+   Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` on Render `clipforge-backend`, and whitelist:
 
 ```text
 Google Local:     http://127.0.0.1:3001/auth/callback?provider=google
@@ -295,21 +205,7 @@ Google Prod:      https://jhatcut.vercel.app/auth/callback?provider=google
 Facebook Prod:    https://jhatcut.vercel.app/auth/callback?provider=facebook
 ```
 
-#### B. AI & Social Publishing Channels
-Add these keys in Render (`clipforge-backend` **and** `clipforge-worker`) only when activating those platforms:
-
-| Platform | Developer Console | Env Variable Names |
-| --- | --- | --- |
-| Google Gemini | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `GEMINI_API_KEY` |
-| YouTube Shorts | [console.cloud.google.com](https://console.cloud.google.com/apis/credentials) | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` |
-| Instagram Reels | [developers.facebook.com](https://developers.facebook.com/apps/) | `META_APP_ID`, `META_APP_SECRET` |
-| Facebook Pages | [developers.facebook.com](https://developers.facebook.com/apps/) | `META_APP_ID`, `META_APP_SECRET` |
-| TikTok | [developers.tiktok.com](https://developers.tiktok.com/) | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` |
-| LinkedIn | [linkedin.com/developers](https://www.linkedin.com/developers/apps) | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
-| X (Twitter) | [developer.x.com](https://developer.x.com/en/portal/dashboard) | `X_CLIENT_ID`, `X_CLIENT_SECRET` |
-
-#### C. Social Publishing Redirect URIs (Copy-Paste Into Developer Consoles)
-Replace `jhatcut.vercel.app` with your actual Vercel domain:
+5. **Optional Social Publishing Redirect URIs:**
 
 ```text
 YouTube:   https://jhatcut.vercel.app/social/callback?platform=youtube
@@ -322,22 +218,14 @@ X:         https://jhatcut.vercel.app/social/callback?platform=x
 
 ---
 
-## 6. Post-Launch Verification & Quick Fixes
+## 5. Post-Launch Verification & Quick Fixes
 
-### Live Check After Deploy
-1. Open your Vercel site -> sign up -> go to `/settings`.
-2. Confirm **Server Engine Capabilities** shows:
-   - `Database`: `connected (postgresql)`
-   - `Object Storage`: `S3/R2 Ready`
-   - `Queue / Worker`: `Redis Connected`
-   - `FFmpeg Renderer` & `FFprobe Validator`: `Available`
-3. Upload a short `.mp4` in `/studio` -> run AI analysis -> open in `/editor` -> click **Render Clip** -> download verified MP4.
+1. Open `https://jhatcut.vercel.app` -> Sign Up (or Google/Facebook login) -> go to `/settings`.
+2. Verify **Server Engine Capabilities**: `Database: connected (postgresql)`, `Object Storage: S3/R2 Ready`, `FFmpeg Renderer` & `FFprobe Validator: Available`.
 
-### Troubleshooting
-
-| Problem                         | Cause                                    | Exact Fix                                                          |
-| ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| Video preview won't play        | R2 CORS missing your Vercel domain       | Add exact `https://...vercel.app` to R2 CORS `AllowedOrigins`      |
-| Jobs stay `queued`              | Worker down or mismatched keys           | Confirm `clipforge-worker` is running with matching `SECRET_KEY`   |
-| Login / API fails with CORS     | `CORS_ORIGINS` missing Vercel URL        | Update `FRONTEND_URL` & `CORS_ORIGINS` on Render Backend           |
-| Social shows `Config Required`  | OAuth client ID/secret missing in Render | Add keys from Step 6 to both Backend and Worker and redeploy       |
+| Issue | Cause | Exact Fix |
+| --- | --- | --- |
+| Render DB error `Network is unreachable` | Direct IPv6 Supabase URL used | Switch Supabase URL to **Session Pooler (`:5432`)** |
+| First API call takes ~50s on Render Free | Render Free slept after 15m idle | Add free 5-min ping on `/api/v1/health` (UptimeRobot) or move backend to **HF Spaces Free (16 GB)** |
+| Render Free crashes during AI transcribe | No `GEMINI_API_KEY` set (local Whisper exceeds 512 MB) | Set free `GEMINI_API_KEY` in Render env |
+| Video preview won't play in browser | R2 CORS missing Vercel origin | Add exact `https://...vercel.app` with `GET, HEAD` & `Range` header in R2 CORS |

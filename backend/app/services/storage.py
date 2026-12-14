@@ -36,11 +36,16 @@ class StorageService:
                 raise RuntimeError(
                     "STORAGE_BACKEND=s3 requires S3_BUCKET, S3_ACCESS_KEY, and S3_SECRET_KEY."
                 )
+            s3_config = (
+                Config(signature_version="s3v4", s3={"addressing_style": "path"})
+                if self.settings.S3_ENDPOINT_URL
+                else Config(signature_version="s3v4")
+            )
             kwargs: dict[str, Any] = {
                 "aws_access_key_id": self.settings.S3_ACCESS_KEY,
                 "aws_secret_access_key": self.settings.S3_SECRET_KEY,
                 "region_name": self.settings.S3_REGION or "auto",
-                "config": Config(signature_version="s3v4"),
+                "config": s3_config,
             }
             if self.settings.S3_ENDPOINT_URL:
                 kwargs["endpoint_url"] = self.settings.S3_ENDPOINT_URL

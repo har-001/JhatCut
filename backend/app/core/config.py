@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import secrets
 from typing import Any, List, Union
+from urllib.parse import urlparse
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -51,6 +52,7 @@ class Settings(BaseSettings):
     # Queue / Worker
     REDIS_URL: str = ""
     WORKER_INLINE_FALLBACK: bool = True
+    WORKER_MAX_CONCURRENCY: int = 2
 
     # Storage ("local" or "s3" for AWS S3 / Cloudflare R2 / Supabase S3 / MinIO)
     STORAGE_BACKEND: str = "local"
@@ -96,15 +98,18 @@ class Settings(BaseSettings):
     @field_validator("DATABASE_URL")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
-        """Normalize managed cloud Postgres URIs and repo-relative SQLite paths."""
+        """Normalize managed cloud Postgres URIs (including Supabase SSL) and repo-relative SQLite paths."""
         val = (value or "").strip()
         if val.startswith("postgres://"):
-            return "postgresql+psycopg2://" + val[len("postgres://") :]
-        if val.startswith("postgresql://") and "+psycopg" not in val and "+asyncpg" not in val:
-            return "postgresql+psycopg2://" + val[len("postgresql://") :]
+            val = "postgresql+psycopg2://" + val[len("postgres://") :]
+        elif val.startswith("postgresql://") and "+psycopg" not in val and "+asyncpg" not in val:
+            val = "postgresql+psycopg2://" + val[len("postgresql://") :]
         if val.startswith("sqlite:///./"):
             rel = val[len("sqlite:///./") :]
             return f"sqlite:///{(REPO_ROOT / rel).as_posix()}"
+        if ("supabase.co" in val or "supabase.com" in val) and "sslmode=" not in val:
+            sep = "&" if urlparse(val).query else "?"
+            val = f"{val}{sep}sslmode=require"
         return val
 
     @field_validator("CORS_ORIGINS", mode="before")

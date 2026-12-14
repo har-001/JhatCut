@@ -9,6 +9,7 @@ from app.api.v1 import api_router
 from app.core.config import get_settings
 from app.core.database import Base, get_engine
 from app.core.logging import configure_logging
+from app.workers.runner import start_inline_scheduler, stop_inline_scheduler
 import app.models  # noqa: F401
 
 
@@ -19,7 +20,9 @@ async def lifespan(_app: FastAPI):
     logger.info("Starting %s backend (env=%s)", settings.APP_NAME, settings.ENVIRONMENT)
     # Ensure schema exists for seamless local startup; Alembic manages versioned migrations.
     Base.metadata.create_all(bind=get_engine())
+    start_inline_scheduler()
     yield
+    stop_inline_scheduler()
     logger.info("Shutting down %s backend", settings.APP_NAME)
 
 

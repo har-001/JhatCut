@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import logging
 from pathlib import Path
 import tempfile
+import threading
 import time
 from typing import Callable, Dict, Optional
 
@@ -43,7 +44,19 @@ from app.services.url_import import (
 from app.services.usage import record_usage_entry
 
 logger = logging.getLogger("clipforge.worker")
-_executor = ThreadPoolExecutor(max_workers=3, thread_name_prefix="cf-worker")
+_executor_lock = threading.Lock()
+_executor: Optional[ThreadPoolExecutor] = None
+_scheduler_stop = threading.Event()
+_scheduler_thread: Optional[threading.Thread] = None
+
+
+def _get_executor() -> ThreadPoolExecutor:
+    global _executor
+    with _executor_lock:
+        if _executor is None:
+            workers = max(1, min(8, get_settings().WORKER_MAX_CONCURRENCY))
+            _executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="cf-worker")
+        return _executor
 
 
 class JobCancelledError(RuntimeError):
@@ -609,7 +622,43 @@ def enqueue_job(job_id: str) -> None:
         except Exception as exc:
             logger.warning("Redis enqueue failed (%s); falling back to DB poll queue.", exc)
     if settings.WORKER_INLINE_FALLBACK:
-        _executor.submit(execute_job_sync, job_id)
+        _get_executor().submit(execute_job_sync, job_id)
+
+
+def start_inline_scheduler() -> None:
+    """Start lightweight scheduled-post checker for single-node free web deployments."""
+    global _scheduler_thread
+    settings = get_settings()
+    if settings.ENVIRONMENT == "test" or not settings.WORKER_INLINE_FALLBACK:
+        return
+    if _scheduler_thread is not None and _scheduler_thread.is_alive():
+        return
+    _scheduler_stop.clear()
+
+    def _poll() -> None:
+        while not _scheduler_stop.wait(30.0):
+            try:
+                _enqueue_due_scheduled_posts()
+                with session_scope() as db:
+                    due_jobs = (
+                        db.query(Job.id)
+                        .filter(Job.job_type == "publish_post", Job.stage == "scheduled_due", Job.status == "queued")
+                        .limit(5)
+                        .all()
+                    )
+                    due_ids = [row[0] for row in due_jobs]
+                for jid in due_ids:
+                    _get_executor().submit(execute_job_sync, jid)
+            except Exception as exc:
+                logger.warning("Inline scheduler check skipped: %s", exc)
+
+    _scheduler_thread = threading.Thread(target=_poll, name="cf-inline-sched", daemon=True)
+    _scheduler_thread.start()
+
+
+def stop_inline_scheduler() -> None:
+    """Signal the inline scheduler thread to exit cleanly on shutdown."""
+    _scheduler_stop.set()
 
 
 def _enqueue_due_scheduled_posts() -> None:
